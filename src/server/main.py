@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from datetime import datetime
 
 from .config import get_config, Config
-from .routes import stories, scenarios, evaluation, execution, history, insights
+from .routes import stories, scenarios, evaluation, execution, history, insights, failures, reviews, projects
 
 
 # Initialize config
@@ -45,6 +45,9 @@ app.include_router(evaluation.router, prefix="/api")
 app.include_router(execution.router, prefix="/api")
 app.include_router(history.router)  # Already has /api prefix in routes
 app.include_router(insights.router)  # Already has /api/insights prefix
+app.include_router(failures.router)  # Already has /api/failures prefix
+app.include_router(reviews.router)   # Already has /api/reviews prefix
+app.include_router(projects.router)  # Already has /api/projects prefix
 
 
 # =============================================================================

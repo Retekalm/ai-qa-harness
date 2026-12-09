@@ -83,6 +83,106 @@ def init_database():
             )
         """)
         
+        # Failure analyses table
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS failure_analyses (
+                id TEXT PRIMARY KEY,
+                test_result_id INTEGER NOT NULL,
+                execution_id TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                
+                -- Classification
+                failure_type TEXT,
+                severity TEXT DEFAULT 'medium',
+                
+                -- Analysis
+                root_cause TEXT,
+                affected_component TEXT,
+                
+                -- Context
+                error_message TEXT,
+                stack_trace TEXT,
+                screenshot_path TEXT,
+                page_url TEXT,
+                selector_used TEXT,
+                
+                -- AI Suggestions
+                suggested_fix TEXT,
+                suggested_app_fix TEXT,
+                confidence REAL DEFAULT 0.0,
+                
+                -- Resolution
+                resolution_status TEXT DEFAULT 'open',
+                resolution_notes TEXT,
+                resolved_at TEXT,
+                resolved_by TEXT,
+                
+                FOREIGN KEY (test_result_id) REFERENCES test_results(id),
+                FOREIGN KEY (execution_id) REFERENCES executions(id)
+            )
+        """)
+        
+        # Failure patterns table
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS failure_patterns (
+                id TEXT PRIMARY KEY,
+                pattern_name TEXT NOT NULL,
+                pattern_type TEXT,
+                first_seen TEXT,
+                last_seen TEXT,
+                occurrence_count INTEGER DEFAULT 1,
+                affected_tests TEXT,
+                affected_stories TEXT,
+                common_error TEXT,
+                suggested_action TEXT,
+                status TEXT DEFAULT 'active'
+            )
+        """)
+        
+        # Scenario reviews table (for human review workflow)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS scenario_reviews (
+                id TEXT PRIMARY KEY,
+                scenario_id TEXT NOT NULL,
+                story_id TEXT NOT NULL,
+                
+                -- Review state
+                status TEXT DEFAULT 'draft',
+                
+                -- Review details
+                reviewer TEXT,
+                reviewed_at TEXT,
+                review_comments TEXT,
+                
+                -- Change tracking
+                original_scenario TEXT,
+                modified_scenario TEXT,
+                edit_history TEXT,
+                changes_made TEXT,
+                
+                -- Timestamps
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT,
+                test_generated_at TEXT
+            )
+        """)
+        
+        # Add columns to test_results if not exist (for failure context)
+        try:
+            cursor.execute("ALTER TABLE test_results ADD COLUMN line_number INTEGER")
+        except sqlite3.OperationalError:
+            pass  # Column already exists
+        
+        try:
+            cursor.execute("ALTER TABLE test_results ADD COLUMN screenshot_path TEXT")
+        except sqlite3.OperationalError:
+            pass
+        
+        try:
+            cursor.execute("ALTER TABLE test_results ADD COLUMN stack_trace TEXT")
+        except sqlite3.OperationalError:
+            pass
+        
         # Create indexes for fast queries
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_results_execution ON test_results(execution_id)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_results_test_name ON test_results(test_name)")
@@ -90,6 +190,9 @@ def init_database():
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_results_scenario ON test_results(scenario_id)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_results_story ON test_results(story_id)")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_executions_started ON executions(started_at)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_failure_analyses_status ON failure_analyses(resolution_status)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_failure_analyses_type ON failure_analyses(failure_type)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_scenario_reviews_status ON scenario_reviews(status)")
         
         conn.commit()
 
@@ -513,6 +616,272 @@ def get_summary_stats(days: int = 30) -> dict:
             "flaky_count": len(flaky),
             "flaky_tests": flaky[:5]  # Top 5 flaky tests
         }
+
+
+# ============ Failure Analysis CRUD ============
+
+def create_failure_analysis(
+    test_result_id: int,
+    execution_id: str,
+    failure_type: str,
+    severity: str,
+    error_message: str,
+    stack_trace: str = None,
+    screenshot_path: str = None,
+    page_url: str = None,
+    selector_used: str = None
+) -> str:
+    """Create a failure analysis record."""
+    import uuid
+    analysis_id = str(uuid.uuid4())[:8]
+    
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            INSERT INTO failure_analyses (
+                id, test_result_id, execution_id, created_at,
+                failure_type, severity, error_message, stack_trace,
+                screenshot_path, page_url, selector_used
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            analysis_id, test_result_id, execution_id,
+            datetime.utcnow().isoformat(),
+            failure_type, severity, error_message, stack_trace,
+            screenshot_path, page_url, selector_used
+        ))
+    
+    return analysis_id
+
+
+def get_failure_analysis(analysis_id: str) -> Optional[dict]:
+    """Get a specific failure analysis."""
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT fa.*, tr.test_name, tr.test_file, tr.scenario_id, tr.story_id
+            FROM failure_analyses fa
+            JOIN test_results tr ON fa.test_result_id = tr.id
+            WHERE fa.id = ?
+        """, (analysis_id,))
+        row = cursor.fetchone()
+        return dict(row) if row else None
+
+
+def get_failure_by_test_result(test_result_id: int) -> Optional[dict]:
+    """Get failure analysis for a test result."""
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT * FROM failure_analyses WHERE test_result_id = ?
+        """, (test_result_id,))
+        row = cursor.fetchone()
+        return dict(row) if row else None
+
+
+def get_failures(
+    status: str = None,
+    failure_type: str = None,
+    days: int = 30,
+    limit: int = 50,
+    offset: int = 0
+) -> dict:
+    """Get paginated failure analyses with optional filters."""
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cutoff = (datetime.utcnow() - timedelta(days=days)).isoformat()
+        
+        where_clauses = ["fa.created_at >= ?"]
+        params = [cutoff]
+        
+        if status:
+            where_clauses.append("fa.resolution_status = ?")
+            params.append(status)
+        
+        if failure_type:
+            where_clauses.append("fa.failure_type = ?")
+            params.append(failure_type)
+        
+        where_sql = " AND ".join(where_clauses)
+        
+        # Get total count
+        cursor.execute(f"""
+            SELECT COUNT(*) FROM failure_analyses fa WHERE {where_sql}
+        """, params)
+        total = cursor.fetchone()[0]
+        
+        # Get paginated results
+        cursor.execute(f"""
+            SELECT fa.*, tr.test_name, tr.test_file, tr.scenario_id, tr.story_id
+            FROM failure_analyses fa
+            JOIN test_results tr ON fa.test_result_id = tr.id
+            WHERE {where_sql}
+            ORDER BY fa.created_at DESC
+            LIMIT ? OFFSET ?
+        """, params + [limit, offset])
+        
+        failures = [dict(row) for row in cursor.fetchall()]
+        
+        return {
+            "total": total,
+            "limit": limit,
+            "offset": offset,
+            "failures": failures
+        }
+
+
+def update_failure_analysis(
+    analysis_id: str,
+    root_cause: str = None,
+    affected_component: str = None,
+    suggested_fix: str = None,
+    suggested_app_fix: str = None,
+    confidence: float = None
+) -> bool:
+    """Update failure analysis with AI-generated insights."""
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        
+        updates = []
+        params = []
+        
+        if root_cause is not None:
+            updates.append("root_cause = ?")
+            params.append(root_cause)
+        if affected_component is not None:
+            updates.append("affected_component = ?")
+            params.append(affected_component)
+        if suggested_fix is not None:
+            updates.append("suggested_fix = ?")
+            params.append(suggested_fix)
+        if suggested_app_fix is not None:
+            updates.append("suggested_app_fix = ?")
+            params.append(suggested_app_fix)
+        if confidence is not None:
+            updates.append("confidence = ?")
+            params.append(confidence)
+        
+        if not updates:
+            return False
+        
+        params.append(analysis_id)
+        cursor.execute(f"""
+            UPDATE failure_analyses SET {', '.join(updates)} WHERE id = ?
+        """, params)
+        
+        return cursor.rowcount > 0
+
+
+def resolve_failure(
+    analysis_id: str,
+    resolution_status: str,
+    resolution_notes: str = None,
+    resolved_by: str = "user"
+) -> bool:
+    """Mark a failure as resolved."""
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            UPDATE failure_analyses 
+            SET resolution_status = ?, resolution_notes = ?, 
+                resolved_at = ?, resolved_by = ?
+            WHERE id = ?
+        """, (
+            resolution_status, resolution_notes,
+            datetime.utcnow().isoformat(), resolved_by,
+            analysis_id
+        ))
+        return cursor.rowcount > 0
+
+
+def get_open_failures_count() -> int:
+    """Get count of open (unresolved) failures."""
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT COUNT(*) FROM failure_analyses WHERE resolution_status = 'open'
+        """)
+        return cursor.fetchone()[0]
+
+
+# ============ Failure Patterns ============
+
+def upsert_failure_pattern(
+    pattern_name: str,
+    pattern_type: str,
+    affected_tests: list,
+    affected_stories: list,
+    common_error: str,
+    suggested_action: str = None
+) -> str:
+    """Create or update a failure pattern."""
+    import uuid
+    import json
+    
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        
+        # Check if pattern exists
+        cursor.execute("""
+            SELECT id, occurrence_count FROM failure_patterns WHERE pattern_name = ?
+        """, (pattern_name,))
+        existing = cursor.fetchone()
+        
+        now = datetime.utcnow().isoformat()
+        
+        if existing:
+            # Update existing pattern
+            cursor.execute("""
+                UPDATE failure_patterns SET
+                    last_seen = ?,
+                    occurrence_count = occurrence_count + 1,
+                    affected_tests = ?,
+                    affected_stories = ?,
+                    common_error = ?,
+                    suggested_action = COALESCE(?, suggested_action)
+                WHERE id = ?
+            """, (
+                now, json.dumps(affected_tests), json.dumps(affected_stories),
+                common_error, suggested_action, existing["id"]
+            ))
+            return existing["id"]
+        else:
+            # Create new pattern
+            pattern_id = str(uuid.uuid4())[:8]
+            cursor.execute("""
+                INSERT INTO failure_patterns (
+                    id, pattern_name, pattern_type, first_seen, last_seen,
+                    occurrence_count, affected_tests, affected_stories,
+                    common_error, suggested_action
+                ) VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?)
+            """, (
+                pattern_id, pattern_name, pattern_type, now, now,
+                json.dumps(affected_tests), json.dumps(affected_stories),
+                common_error, suggested_action
+            ))
+            return pattern_id
+
+
+def get_failure_patterns(status: str = "active", limit: int = 20) -> list:
+    """Get failure patterns."""
+    import json
+    
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT * FROM failure_patterns 
+            WHERE status = ?
+            ORDER BY occurrence_count DESC, last_seen DESC
+            LIMIT ?
+        """, (status, limit))
+        
+        patterns = []
+        for row in cursor.fetchall():
+            p = dict(row)
+            p["affected_tests"] = json.loads(p["affected_tests"]) if p["affected_tests"] else []
+            p["affected_stories"] = json.loads(p["affected_stories"]) if p["affected_stories"] else []
+            patterns.append(p)
+        
+        return patterns
 
 
 # Initialize database on import

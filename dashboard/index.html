@@ -70,6 +70,13 @@
                     <p class="text-xs text-slate-400">Test Automation</p>
                 </div>
             </div>
+            <!-- Project Selector -->
+            <div class="px-4 py-2 border-b border-slate-700">
+                <label class="text-xs text-slate-400 block mb-1">Active Project</label>
+                <select id="project-selector" class="w-full bg-slate-800 text-white px-3 py-2 rounded-lg border border-slate-700 text-sm" onchange="switchProject(this.value)">
+                    <option value="">(Legacy Mode)</option>
+                </select>
+            </div>
             <nav class="flex-1 px-4 py-2">
                 <div class="nav-item active" data-section="dashboard">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
@@ -90,6 +97,16 @@
                 <div class="nav-item" data-section="execution">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     Execution Runs
+                </div>
+                <div class="nav-item" data-section="failures">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    Failures
+                    <span id="open-failures-badge" class="ml-auto bg-red-500 text-white text-xs px-2 py-0.5 rounded-full hidden">0</span>
+                </div>
+                <div class="nav-item" data-section="reviews">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Reviews
+                    <span id="pending-reviews-badge" class="ml-auto bg-yellow-500 text-white text-xs px-2 py-0.5 rounded-full hidden">0</span>
                 </div>
                 <div class="nav-item" data-section="reports">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
@@ -280,7 +297,161 @@
                     </table>
                 </div>
             </section>
-            
+
+            <!-- Failures Section -->
+            <section id="failures" class="section">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-2xl font-bold">Failure Analysis</h2>
+                    <div class="flex gap-4">
+                        <select id="failure-status-filter" class="bg-slate-800 text-white px-3 py-2 rounded-lg border border-slate-700" onchange="loadFailures()">
+                            <option value="">All Statuses</option>
+                            <option value="open">Open</option>
+                            <option value="resolved">Resolved</option>
+                            <option value="wont_fix">Won't Fix</option>
+                        </select>
+                        <select id="failure-type-filter" class="bg-slate-800 text-white px-3 py-2 rounded-lg border border-slate-700" onchange="loadFailures()">
+                            <option value="">All Types</option>
+                            <option value="timeout">Timeout</option>
+                            <option value="element_not_found">Element Not Found</option>
+                            <option value="assertion">Assertion</option>
+                            <option value="network">Network</option>
+                            <option value="script_error">Script Error</option>
+                        </select>
+                        <button class="btn btn-secondary" onclick="analyzeAllFailures()">🔍 Analyze All</button>
+                    </div>
+                </div>
+                
+                <!-- Failure Summary Cards -->
+                <div class="grid grid-cols-4 gap-4 mb-6">
+                    <div class="stat-card">
+                        <div class="stat-value text-red-400" id="failures-open">0</div>
+                        <div class="stat-label">Open Failures</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value text-green-400" id="failures-resolved">0</div>
+                        <div class="stat-label">Resolved</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value text-yellow-400" id="failures-patterns">0</div>
+                        <div class="stat-label">Patterns Detected</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value text-blue-400" id="failures-total">0</div>
+                        <div class="stat-label">Total Analyzed</div>
+                    </div>
+                </div>
+                
+                <!-- Failures Table -->
+                <div class="card mb-6">
+                    <div class="card-header">
+                        <h3 class="text-lg font-semibold">Failure List</h3>
+                    </div>
+                    <table class="w-full">
+                        <thead>
+                            <tr class="text-left text-slate-400 text-sm border-b border-slate-700">
+                                <th class="pb-3 pl-4">Test</th>
+                                <th class="pb-3">Type</th>
+                                <th class="pb-3">Severity</th>
+                                <th class="pb-3">Component</th>
+                                <th class="pb-3">Status</th>
+                                <th class="pb-3 pr-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="failures-table">
+                            <tr><td colspan="6" class="text-center py-8 text-slate-500">Loading failures...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Patterns Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="text-lg font-semibold">Detected Patterns</h3>
+                    </div>
+                    <div id="patterns-list" class="p-4">
+                        <p class="text-slate-500">Loading patterns...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reviews Section -->
+            <section id="reviews" class="section">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-2xl font-bold">Scenario Reviews</h2>
+                    <div class="flex gap-4">
+                        <select id="review-story-filter" class="bg-slate-800 text-white px-3 py-2 rounded-lg border border-slate-700" onchange="loadReviews()">
+                            <option value="">All Stories</option>
+                        </select>
+                        <button class="btn btn-secondary" onclick="bulkApproveAll()">✓ Approve All Pending</button>
+                    </div>
+                </div>
+                
+                <!-- Review Stats -->
+                <div class="grid grid-cols-4 gap-4 mb-6">
+                    <div class="stat-card">
+                        <div class="stat-value text-yellow-400" id="reviews-pending">0</div>
+                        <div class="stat-label">Pending Review</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value text-green-400" id="reviews-approved">0</div>
+                        <div class="stat-label">Approved</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value text-red-400" id="reviews-rejected">0</div>
+                        <div class="stat-label">Rejected</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value text-blue-400" id="reviews-approval-rate">0%</div>
+                        <div class="stat-label">Approval Rate</div>
+                    </div>
+                </div>
+                
+                <!-- Pending Reviews Queue -->
+                <div class="card mb-6">
+                    <div class="card-header">
+                        <h3 class="text-lg font-semibold">Pending Reviews</h3>
+                    </div>
+                    <table class="w-full">
+                        <thead>
+                            <tr class="text-left text-slate-400 text-sm border-b border-slate-700">
+                                <th class="pb-3 pl-4">Scenario</th>
+                                <th class="pb-3">Story</th>
+                                <th class="pb-3">Status</th>
+                                <th class="pb-3">Submitted</th>
+                                <th class="pb-3 pr-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reviews-table">
+                            <tr><td colspan="5" class="text-center py-8 text-slate-500">Loading pending reviews...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Review Workflow Info -->
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold mb-4">Review Workflow</h3>
+                    <div class="flex items-center gap-4 text-sm">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-slate-500"></span>
+                            <span>Draft</span>
+                        </div>
+                        <span class="text-slate-500">→</span>
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+                            <span>Pending</span>
+                        </div>
+                        <span class="text-slate-500">→</span>
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                            <span>Approved</span>
+                        </div>
+                        <span class="text-slate-500">→</span>
+                        <span class="text-blue-400">Test Generated</span>
+                    </div>
+                    <p class="text-slate-500 text-sm mt-4">Scenarios must be approved before tests can be generated. Use bulk approve for quick workflow.</p>
+                </div>
+            </section>
+
             <!-- Reports Section -->
             <section id="reports" class="section">
                 <div class="flex justify-between items-center mb-8"><h2 class="text-2xl font-bold">Reports</h2></div>
@@ -399,6 +570,8 @@
             else if (sectionId === 'requirements') loadRequirements();
             else if (sectionId === 'scenarios') loadScenarios();
             else if (sectionId === 'execution') loadExecutionHistory();
+            else if (sectionId === 'failures') loadFailures();
+            else if (sectionId === 'reviews') loadReviews();
             else if (sectionId === 'insights') loadInsights();
         }
         document.querySelectorAll('.nav-item').forEach(item => item.addEventListener('click', () => showSection(item.dataset.section)));
@@ -590,8 +763,498 @@
         }
         
         function generateScenarios() { alert('To generate scenarios with AI, ask Hermes:\n\n"Generate test scenarios for US-001"'); }
+
+        // ============ Failures Section ============
         
-        document.addEventListener('DOMContentLoaded', loadDashboard);
+        async function loadFailures() {
+            const status = document.getElementById('failure-status-filter')?.value || '';
+            const type = document.getElementById('failure-type-filter')?.value || '';
+            
+            let url = '/failures?limit=50';
+            if (status) url += `&status=${status}`;
+            if (type) url += `&failure_type=${type}`;
+            
+            const data = await fetchJson(url);
+            if (!data) return;
+            
+            const tbody = document.getElementById('failures-table');
+            if (!data.failures || data.failures.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-slate-500">No failures found. All tests passing! 🎉</td></tr>';
+            } else {
+                tbody.innerHTML = data.failures.map(f => `
+                    <tr class="border-b border-slate-700 hover:bg-slate-800/50">
+                        <td class="py-3 pl-4">
+                            <div class="font-medium">${f.test_name || 'Unknown'}</div>
+                            <div class="text-xs text-slate-500">${f.story_id || ''}</div>
+                        </td>
+                        <td><span class="px-2 py-1 text-xs rounded ${getFailureTypeBadge(f.failure_type)}">${f.failure_type || 'unknown'}</span></td>
+                        <td><span class="px-2 py-1 text-xs rounded ${getSeverityBadge(f.severity)}">${f.severity || 'medium'}</span></td>
+                        <td>${f.affected_component || '-'}</td>
+                        <td><span class="px-2 py-1 text-xs rounded ${getStatusBadge(f.resolution_status)}">${f.resolution_status || 'open'}</span></td>
+                        <td class="pr-4">
+                            <div class="flex gap-2">
+                                <button onclick="showFailureDetail('${f.id}')" class="text-blue-400 hover:text-blue-300 text-sm">View</button>
+                                ${f.resolution_status === 'open' ? `<button onclick="resolveFailure('${f.id}')" class="text-green-400 hover:text-green-300 text-sm">Resolve</button>` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+            
+            // Load summary stats
+            const summary = await fetchJson('/failures/summary');
+            if (summary) {
+                document.getElementById('failures-open').textContent = summary.open || 0;
+                document.getElementById('failures-resolved').textContent = summary.resolved || 0;
+                document.getElementById('failures-total').textContent = summary.total || 0;
+                
+                // Update badge in nav
+                const badge = document.getElementById('open-failures-badge');
+                if (summary.open > 0) {
+                    badge.textContent = summary.open;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+            
+            // Load patterns
+            const patterns = await fetchJson('/failures/patterns');
+            if (patterns) {
+                document.getElementById('failures-patterns').textContent = patterns.patterns?.length || 0;
+                const patternsList = document.getElementById('patterns-list');
+                if (!patterns.patterns || patterns.patterns.length === 0) {
+                    patternsList.innerHTML = '<p class="text-slate-500">No patterns detected yet.</p>';
+                } else {
+                    patternsList.innerHTML = patterns.patterns.map(p => `
+                        <div class="border-b border-slate-700 py-3 last:border-b-0">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="font-medium">${p.pattern_name}</div>
+                                    <div class="text-sm text-slate-400">${p.pattern_type} • ${p.occurrence_count} occurrences</div>
+                                </div>
+                                <span class="px-2 py-1 text-xs rounded ${p.status === 'active' ? 'bg-yellow-500/20 text-yellow-400' : 'bg-green-500/20 text-green-400'}">${p.status}</span>
+                            </div>
+                            ${p.suggested_action ? `<div class="text-sm text-slate-500 mt-2">${p.suggested_action}</div>` : ''}
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+        
+        function getFailureTypeBadge(type) {
+            const badges = {
+                timeout: 'bg-yellow-500/20 text-yellow-400',
+                element_not_found: 'bg-red-500/20 text-red-400',
+                assertion: 'bg-orange-500/20 text-orange-400',
+                network: 'bg-purple-500/20 text-purple-400',
+                script_error: 'bg-pink-500/20 text-pink-400',
+                authentication: 'bg-indigo-500/20 text-indigo-400'
+            };
+            return badges[type] || 'bg-slate-500/20 text-slate-400';
+        }
+        
+        function getSeverityBadge(sev) {
+            const badges = {
+                critical: 'bg-red-500/20 text-red-400',
+                high: 'bg-orange-500/20 text-orange-400',
+                medium: 'bg-yellow-500/20 text-yellow-400',
+                low: 'bg-green-500/20 text-green-400'
+            };
+            return badges[sev] || 'bg-slate-500/20 text-slate-400';
+        }
+        
+        function getStatusBadge(status) {
+            const badges = {
+                open: 'bg-red-500/20 text-red-400',
+                resolved: 'bg-green-500/20 text-green-400',
+                wont_fix: 'bg-slate-500/20 text-slate-400',
+                duplicate: 'bg-blue-500/20 text-blue-400',
+                invalid: 'bg-gray-500/20 text-gray-400'
+            };
+            return badges[status] || 'bg-slate-500/20 text-slate-400';
+        }
+        
+        async function showFailureDetail(id) {
+            const data = await fetchJson(`/failures/${id}`);
+            if (!data) return;
+            
+            const modal = `
+                <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onclick="this.remove()">
+                    <div class="bg-slate-800 rounded-lg p-6 max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto" onclick="event.stopPropagation()">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-xl font-bold">${data.test_name || 'Failure Details'}</h3>
+                            <button onclick="this.closest('.fixed').remove()" class="text-slate-400 hover:text-white">✕</button>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div><span class="text-slate-400">Type:</span> ${data.failure_type || 'Unknown'}</div>
+                                <div><span class="text-slate-400">Severity:</span> ${data.severity || 'Medium'}</div>
+                                <div><span class="text-slate-400">Component:</span> ${data.affected_component || '-'}</div>
+                                <div><span class="text-slate-400">Status:</span> ${data.resolution_status || 'open'}</div>
+                            </div>
+                            
+                            <div>
+                                <h4 class="text-slate-400 mb-1">Error Message</h4>
+                                <pre class="bg-slate-900 p-3 rounded text-sm overflow-x-auto">${data.error_message || 'No error message'}</pre>
+                            </div>
+                            
+                            <div>
+                                <h4 class="text-slate-400 mb-1">Root Cause</h4>
+                                <p class="text-white">${data.root_cause || 'Not analyzed yet'}</p>
+                            </div>
+                            
+                            <div>
+                                <h4 class="text-slate-400 mb-1">Suggested Fix</h4>
+                                <p class="text-white">${data.suggested_fix || 'No suggestions yet'}</p>
+                            </div>
+                            
+                            ${data.suggested_app_fix ? `
+                            <div>
+                                <h4 class="text-slate-400 mb-1">Possible Application Bug</h4>
+                                <p class="text-white">${data.suggested_app_fix}</p>
+                            </div>
+                            ` : ''}
+                            
+                            <div class="flex gap-4 mt-6">
+                                <button onclick="getHermesPrompt(${data.test_result_id})" class="btn btn-secondary">🤖 Get AI Analysis Prompt</button>
+                                ${data.resolution_status === 'open' ? `<button onclick="resolveFailure('${data.id}');this.closest('.fixed').remove()" class="btn btn-primary">✓ Mark Resolved</button>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', modal);
+        }
+        
+        async function resolveFailure(id) {
+            const reason = prompt('Resolution notes (optional):');
+            const resp = await fetch(API_BASE + `/failures/${id}/resolve`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ resolution_status: 'resolved', resolution_notes: reason || '' })
+            });
+            if (resp.ok) {
+                loadFailures();
+            } else {
+                alert('Failed to resolve');
+            }
+        }
+        
+        async function analyzeAllFailures() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.textContent = 'Analyzing...';
+            
+            const resp = await fetch(API_BASE + '/failures/analyze-all', { method: 'POST' });
+            const data = await resp.json();
+            
+            btn.disabled = false;
+            btn.textContent = '🔍 Analyze All';
+            
+            alert(`Analyzed ${data.analyzed} failures (${data.errors} errors)`);
+            loadFailures();
+        }
+        
+        async function getHermesPrompt(testResultId) {
+            const data = await fetchJson(`/failures/prompt/${testResultId}`);
+            if (!data) return;
+            
+            // Copy to clipboard
+            navigator.clipboard.writeText(data.prompt);
+            alert('Prompt copied to clipboard!\\n\\nPaste it to Hermes for detailed AI analysis.');
+        }
+
+        // ============ Reviews Section ============
+        
+        async function loadReviews() {
+            const storyId = document.getElementById('review-story-filter')?.value || '';
+            
+            let url = '/reviews/pending?limit=50';
+            if (storyId) url += `&story_id=${storyId}`;
+            
+            const data = await fetchJson(url);
+            if (!data) return;
+            
+            const tbody = document.getElementById('reviews-table');
+            if (!data.pending || data.pending.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-slate-500">No pending reviews. All scenarios are approved! 🎉</td></tr>';
+            } else {
+                tbody.innerHTML = data.pending.map(r => `
+                    <tr class="border-b border-slate-700 hover:bg-slate-800/50">
+                        <td class="py-3 pl-4">
+                            <div class="font-medium">${r.scenario_id || 'Unknown'}</div>
+                        </td>
+                        <td>${r.story_id || '-'}</td>
+                        <td><span class="px-2 py-1 text-xs rounded ${getReviewStatusBadge(r.status)}">${r.status || 'draft'}</span></td>
+                        <td class="text-sm text-slate-400">${formatDate(r.created_at)}</td>
+                        <td class="pr-4">
+                            <div class="flex gap-2">
+                                <button onclick="showReviewDetail('${r.scenario_id}')" class="text-blue-400 hover:text-blue-300 text-sm">View</button>
+                                <button onclick="approveReview('${r.scenario_id}')" class="text-green-400 hover:text-green-300 text-sm">Approve</button>
+                                <button onclick="rejectReview('${r.scenario_id}')" class="text-red-400 hover:text-red-300 text-sm">Reject</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+            
+            // Load stats
+            const stats = await fetchJson('/reviews/stats');
+            if (stats) {
+                document.getElementById('reviews-pending').textContent = stats.pending_count || 0;
+                document.getElementById('reviews-approved').textContent = stats.by_status?.approved || 0;
+                document.getElementById('reviews-rejected').textContent = stats.by_status?.rejected || 0;
+                document.getElementById('reviews-approval-rate').textContent = `${stats.approval_rate || 0}%`;
+                
+                // Update badge in nav
+                const badge = document.getElementById('pending-reviews-badge');
+                if (stats.pending_count > 0) {
+                    badge.textContent = stats.pending_count;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+                
+                // Populate story filter
+                const filter = document.getElementById('review-story-filter');
+                const currentVal = filter.value;
+                filter.innerHTML = '<option value="">All Stories</option>';
+                (stats.by_story || []).forEach(s => {
+                    const option = document.createElement('option');
+                    option.value = s.story_id;
+                    option.textContent = `${s.story_id} (${s.pending} pending)`;
+                    filter.appendChild(option);
+                });
+                filter.value = currentVal;
+            }
+        }
+        
+        function getReviewStatusBadge(status) {
+            const badges = {
+                draft: 'bg-slate-500/20 text-slate-400',
+                pending: 'bg-yellow-500/20 text-yellow-400',
+                approved: 'bg-green-500/20 text-green-400',
+                rejected: 'bg-red-500/20 text-red-400',
+                needs_changes: 'bg-orange-500/20 text-orange-400',
+                modified: 'bg-blue-500/20 text-blue-400'
+            };
+            return badges[status] || 'bg-slate-500/20 text-slate-400';
+        }
+        
+        function formatDate(isoDate) {
+            if (!isoDate) return '-';
+            const d = new Date(isoDate);
+            return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+        
+        async function showReviewDetail(scenarioId) {
+            const review = await fetchJson(`/reviews/scenario/${scenarioId}`);
+            const diff = await fetchJson(`/reviews/scenario/${scenarioId}/diff`);
+            
+            if (!review) return;
+            
+            let scenarioHtml = '';
+            if (diff && diff.original) {
+                scenarioHtml = `
+                    <div class="bg-slate-900 p-3 rounded text-sm max-h-64 overflow-y-auto">
+                        <pre>${JSON.stringify(diff.original, null, 2)}</pre>
+                    </div>
+                `;
+            }
+            
+            const modal = `
+                <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onclick="this.remove()">
+                    <div class="bg-slate-800 rounded-lg p-6 max-w-2xl w-full mx-4 max-h-[80vh] overflow-y-auto" onclick="event.stopPropagation()">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-xl font-bold">${scenarioId}</h3>
+                            <button onclick="this.closest('.fixed').remove()" class="text-slate-400 hover:text-white">✕</button>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div><span class="text-slate-400">Story:</span> ${review.story_id || '-'}</div>
+                                <div><span class="text-slate-400">Status:</span> <span class="px-2 py-1 text-xs rounded ${getReviewStatusBadge(review.status)}">${review.status}</span></div>
+                                <div><span class="text-slate-400">Reviewer:</span> ${review.reviewer || '-'}</div>
+                                <div><span class="text-slate-400">Reviewed:</span> ${formatDate(review.reviewed_at)}</div>
+                            </div>
+                            
+                            ${review.review_comments ? `
+                            <div>
+                                <h4 class="text-slate-400 mb-1">Review Comments</h4>
+                                <p class="text-white">${review.review_comments}</p>
+                            </div>
+                            ` : ''}
+                            
+                            <div>
+                                <h4 class="text-slate-400 mb-1">Scenario Data</h4>
+                                ${scenarioHtml}
+                            </div>
+                            
+                            <div class="flex gap-4 mt-6">
+                                <button onclick="approveReview('${scenarioId}');this.closest('.fixed').remove()" class="btn btn-primary">✓ Approve</button>
+                                <button onclick="requestChanges('${scenarioId}');this.closest('.fixed').remove()" class="btn btn-secondary">✏️ Request Changes</button>
+                                <button onclick="rejectReview('${scenarioId}');this.closest('.fixed').remove()" class="btn btn-secondary">✗ Reject</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', modal);
+        }
+        
+        async function approveReview(scenarioId) {
+            const resp = await fetch(API_BASE + `/reviews/scenario/${scenarioId}/approve`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reviewer: 'user' })
+            });
+            if (resp.ok) {
+                loadReviews();
+            } else {
+                const err = await resp.json();
+                alert('Failed to approve: ' + (err.detail || 'Unknown error'));
+            }
+        }
+        
+        async function rejectReview(scenarioId) {
+            const reason = prompt('Reason for rejection:');
+            if (!reason) return;
+            
+            const resp = await fetch(API_BASE + `/reviews/scenario/${scenarioId}/reject`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reason, reviewer: 'user' })
+            });
+            if (resp.ok) {
+                loadReviews();
+            } else {
+                const err = await resp.json();
+                alert('Failed to reject: ' + (err.detail || 'Unknown error'));
+            }
+        }
+        
+        async function requestChanges(scenarioId) {
+            const changes = prompt('What changes are needed?');
+            if (!changes) return;
+            
+            const resp = await fetch(API_BASE + `/reviews/scenario/${scenarioId}/request-changes`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ changes_requested: changes, reviewer: 'user' })
+            });
+            if (resp.ok) {
+                loadReviews();
+            } else {
+                const err = await resp.json();
+                alert('Failed to request changes: ' + (err.detail || 'Unknown error'));
+            }
+        }
+        
+        async function bulkApproveAll() {
+            const stats = await fetchJson('/reviews/stats');
+            if (!stats || stats.pending_count === 0) {
+                alert('No pending reviews to approve.');
+                return;
+            }
+            
+            if (!confirm(`Approve all ${stats.pending_count} pending scenarios?`)) return;
+            
+            const pending = await fetchJson('/reviews/pending?limit=100');
+            if (!pending || !pending.pending) return;
+            
+            const scenarioIds = pending.pending.map(r => r.scenario_id);
+            
+            const resp = await fetch(API_BASE + '/reviews/bulk/approve', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ scenario_ids: scenarioIds, reviewer: 'user' })
+            });
+            
+            const result = await resp.json();
+            alert(`Approved ${result.approved} of ${result.total} scenarios.`);
+            loadReviews();
+        }
+
+        // ============ Project Management ============
+        
+        async function loadProjects() {
+            const data = await fetchJson('/projects');
+            if (!data) return;
+            
+            const selector = document.getElementById('project-selector');
+            const currentVal = selector.value;
+            
+            selector.innerHTML = '<option value="">(Legacy Mode)</option>';
+            (data.projects || []).forEach(p => {
+                const option = document.createElement('option');
+                option.value = p.slug;
+                option.textContent = `${p.name} (${p.story_count || 0} stories)`;
+                if (p.is_active) option.selected = true;
+                selector.appendChild(option);
+            });
+            
+            // Add "Create New..." option
+            const createOption = document.createElement('option');
+            createOption.value = "__create__";
+            createOption.textContent = "+ Create New Project...";
+            selector.appendChild(createOption);
+        }
+        
+        async function switchProject(slug) {
+            if (slug === "__create__") {
+                createNewProject();
+                // Reset selector to previous value
+                await loadProjects();
+                return;
+            }
+            
+            if (!slug) {
+                // Legacy mode - no active project
+                alert('Switched to Legacy Mode (single project)');
+                return;
+            }
+            
+            const resp = await fetch(API_BASE + `/projects/${slug}/activate`, { method: 'POST' });
+            if (resp.ok) {
+                // Reload current section with new project context
+                const activeSection = document.querySelector('.section.active')?.id || 'dashboard';
+                showSection(activeSection);
+            } else {
+                alert('Failed to switch project');
+                await loadProjects();
+            }
+        }
+        
+        async function createNewProject() {
+            const name = prompt('Project name:');
+            if (!name) return;
+            
+            const url = prompt('Target URL (e.g., https://example.com):');
+            if (!url) return;
+            
+            const resp = await fetch(API_BASE + '/projects', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: name,
+                    target_url: url,
+                    target_type: 'web'
+                })
+            });
+            
+            const result = await resp.json();
+            if (resp.ok) {
+                alert(`Project "${name}" created!\\n\\nSlug: ${result.slug}\\nDirectory: ${result.directory}`);
+                await loadProjects();
+                switchProject(result.slug);
+            } else {
+                alert('Failed to create project: ' + (result.detail || result.error || 'Unknown error'));
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => { loadProjects(); loadDashboard(); });
     </script>
 </body>
 </html>
