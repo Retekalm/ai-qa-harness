@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-QA Harness</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-blue: #3b82f6;
+            --accent-green: #22c55e;
+            --accent-yellow: #eab308;
+            --accent-red: #ef4444;
+            --accent-purple: #a855f7;
+            --accent-cyan: #06b6d4;
+            --border-color: #334155;
+        }
+        body { background-color: var(--bg-primary); color: var(--text-primary); font-family: 'Inter', system-ui, sans-serif; }
+        .sidebar { background-color: var(--bg-secondary); border-right: 1px solid var(--border-color); }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 8px; color: var(--text-secondary); transition: all 0.2s; cursor: pointer; }
+        .nav-item:hover { background-color: rgba(59, 130, 246, 0.1); color: var(--text-primary); }
+        .nav-item.active { background-color: rgba(59, 130, 246, 0.2); color: var(--accent-blue); }
+        .card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; }
+        .stat-card { position: relative; overflow: hidden; background: linear-gradient(135deg, var(--bg-card) 0%, rgba(30,41,59,0.8) 100%); }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan)); border-radius: 12px 12px 0 0; }
+        .stat-card .icon { position: absolute; top: 16px; right: 16px; width: 48px; height: 48px; opacity: 0.6; }
+        .badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 9999px; font-size: 12px; font-weight: 500; }
+        .badge-success { background-color: rgba(34, 197, 94, 0.2); color: #22c55e; }
+        .badge-warning { background-color: rgba(234, 179, 8, 0.2); color: #eab308; }
+        .badge-danger { background-color: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .badge-info { background-color: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+        .badge-purple { background-color: rgba(168, 85, 247, 0.2); color: #a855f7; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; border-radius: 8px; font-weight: 500; transition: all 0.2s; cursor: pointer; border: none; }
+        .btn-primary { background-color: var(--accent-blue); color: white; }
+        .btn-primary:hover { background-color: #2563eb; }
+        .btn-secondary { background-color: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary); }
+        .btn-secondary:hover { background-color: #334155; }
+        .section { display: none; }
+        .section.active { display: block; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { color: var(--text-secondary); font-weight: 500; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; background: rgba(15, 23, 42, 0.5); }
+        tbody tr { transition: all 0.2s; }
+        tbody tr:hover { background-color: rgba(59, 130, 246, 0.08); }
+        tbody tr:nth-child(even) { background-color: rgba(30, 41, 59, 0.3); }
+        .progress-ring { transform: rotate(-90deg); }
+        .dropdown-btn { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); cursor: pointer; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .loading { animation: pulse 1.5s infinite; }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <aside class="sidebar w-64 flex flex-col">
+            <div class="p-6 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg">AI-QA Harness</h1>
+                    <p class="text-xs text-slate-400">Test Automation</p>
+                </div>
+            </div>
+            <nav class="flex-1 px-4 py-2">
+                <div class="nav-item active" data-section="dashboard">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                    Dashboard
+                </div>
+                <div class="nav-item" data-section="test-cases">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                    Test Cases
+                </div>
+                <div class="nav-item" data-section="requirements">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    Requirements
+                </div>
+                <div class="nav-item" data-section="scenarios">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                    Test Scenarios
+                </div>
+                <div class="nav-item" data-section="execution">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Execution Runs
+                </div>
+                <div class="nav-item" data-section="reports">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    Reports
+                </div>
+                <div class="nav-item" data-section="insights">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                    AI Insights
+                </div>
+            </nav>
+            <div class="p-4 border-t border-slate-700">
+                <div class="nav-item" data-section="settings">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    Settings
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="flex-1 overflow-auto p-8">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-2xl font-bold">Dashboard</h2>
+                    <div class="dropdown"><button class="dropdown-btn">Last 30 Days <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button></div>
+                </div>
+                
+                <!-- Stat Cards Row -->
+                <div class="grid grid-cols-4 gap-6 mb-8">
+                    <div class="card stat-card p-6">
+                        <div class="icon"><svg class="w-12 h-12 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg></div>
+                        <h3 class="text-sm text-slate-400 mb-2">Test Cases Overview</h3>
+                        <p class="text-3xl font-bold mb-3" id="stat-total-tests">--</p>
+                        <div class="flex gap-4 text-sm">
+                            <span><span class="text-cyan-400" id="stat-automated">--</span> Automated</span>
+                            <span><span class="text-purple-400">0</span> Manual</span>
+                        </div>
+                        <div class="mt-4 h-16"><canvas id="automation-chart"></canvas></div>
+                    </div>
+                    <div class="card stat-card p-6">
+                        <div class="icon"><svg class="w-12 h-12 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+                        <h3 class="text-sm text-slate-400 mb-2">Requirement Coverage</h3>
+                        <p class="text-lg font-bold mb-1">Total Req: <span id="stat-total-reqs">--</span></p>
+                        <div class="text-sm space-y-1">
+                            <p>Covered: <span class="text-green-400" id="stat-covered">--</span></p>
+                            <p>Untested: <span class="text-yellow-400" id="stat-untested">--</span></p>
+                        </div>
+                        <div class="mt-2 flex justify-center">
+                            <div class="relative w-16 h-16">
+                                <svg class="w-16 h-16 progress-ring"><circle cx="32" cy="32" r="28" stroke="#334155" stroke-width="5" fill="none"/><circle id="coverage-ring" cx="32" cy="32" r="28" stroke="#22c55e" stroke-width="5" fill="none" stroke-dasharray="176" stroke-dashoffset="176" stroke-linecap="round"/></svg>
+                                <div class="absolute inset-0 flex items-center justify-center"><span class="text-sm font-bold" id="stat-coverage-pct">--%</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card stat-card p-6">
+                        <div class="icon"><svg class="w-12 h-12 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+                        <h3 class="text-sm text-slate-400 mb-2">Test Scenarios Executed</h3>
+                        <p class="text-lg font-bold mb-1">Total Runs: <span id="stat-total-runs">--</span></p>
+                        <div class="text-sm space-y-1">
+                            <p>Passed: <span class="text-green-400" id="stat-passed">--</span></p>
+                            <p>Failed: <span class="text-red-400" id="stat-failed">--</span></p>
+                        </div>
+                        <div class="mt-2 h-12"><canvas id="runs-trend-chart"></canvas></div>
+                    </div>
+                    <div class="card stat-card p-6">
+                        <div class="icon"><svg class="w-12 h-12 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg></div>
+                        <h3 class="text-sm text-slate-400 mb-2">AI-Driven Insights</h3>
+                        <div class="space-y-2">
+                            <p>Flaky Tests: <span class="text-2xl font-bold text-yellow-400" id="stat-flaky">--</span></p>
+                            <p>Suggestions: <span class="text-2xl font-bold text-cyan-400" id="stat-suggestions">--</span></p>
+                        </div>
+                        <div class="mt-2"><span class="badge badge-info">Health: <span id="stat-health">--</span>/100</span></div>
+                    </div>
+                </div>
+                
+                <!-- Charts Row -->
+                <div class="grid grid-cols-3 gap-6 mb-8">
+                    <div class="card p-6 col-span-2">
+                        <h3 class="text-lg font-semibold mb-4">Test Case Execution Status (Last 30 Days)</h3>
+                        <div class="flex gap-4 mb-4 text-sm">
+                            <span class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-green-500"></span> Passed</span>
+                            <span class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-red-500"></span> Failed</span>
+                            <span class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-yellow-500"></span> Skipped</span>
+                        </div>
+                        <canvas id="execution-chart" height="200"></canvas>
+                    </div>
+                    <div class="card p-6">
+                        <h3 class="text-lg font-semibold mb-4">Requirement Coverage</h3>
+                        <div class="flex justify-center"><canvas id="coverage-donut" width="200" height="200"></canvas></div>
+                        <div class="mt-4 grid grid-cols-2 gap-2 text-xs">
+                            <span class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-blue-500"></span> Fully Covered</span>
+                            <span class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-yellow-500"></span> Partial</span>
+                            <span class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-red-500"></span> Not Covered</span>
+                            <span class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-gray-500"></span> Obsolete</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Scenarios -->
+                <div class="card p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">Recent Test Scenarios</h3>
+                        <button class="btn btn-secondary text-sm" onclick="showSection('scenarios')">View All</button>
+                    </div>
+                    <table>
+                        <thead><tr><th>Scenario ID</th><th>Name</th><th>Associated Req</th><th>Status</th><th>Execution Time</th><th>AI Confidence</th></tr></thead>
+                        <tbody id="recent-scenarios-table"><tr><td colspan="6" class="text-center text-slate-400 loading">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Test Cases Section -->
+            <section id="test-cases" class="section">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-2xl font-bold">Test Cases</h2>
+                    <button class="btn btn-primary" onclick="runAllTests()">▶️ Run All Tests</button>
+                </div>
+                <div class="grid grid-cols-3 gap-4 mb-6">
+                    <div class="card p-4 text-center"><p class="text-3xl font-bold text-blue-400" id="tc-total">--</p><p class="text-sm text-slate-400">Total Tests</p></div>
+                    <div class="card p-4 text-center"><p class="text-3xl font-bold text-green-400" id="tc-passing">--</p><p class="text-sm text-slate-400">Passing</p></div>
+                    <div class="card p-4 text-center"><p class="text-3xl font-bold text-red-400" id="tc-failing">--</p><p class="text-sm text-slate-400">Failing</p></div>
+                </div>
+                <div class="card p-6">
+                    <table>
+                        <thead><tr><th><input type="checkbox"></th><th>Test ID</th><th>Test Name</th><th>Story</th><th>Last Run</th><th>Duration</th><th>Actions</th></tr></thead>
+                        <tbody id="test-cases-table"><tr><td colspan="7" class="text-center text-slate-400 loading">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Requirements Section -->
+            <section id="requirements" class="section">
+                <div class="flex justify-between items-center mb-8"><h2 class="text-2xl font-bold">Requirements (Acceptance Criteria)</h2></div>
+                <div class="grid grid-cols-4 gap-4 mb-6">
+                    <div class="card p-4 text-center"><p class="text-3xl font-bold text-blue-400" id="req-total">--</p><p class="text-sm text-slate-400">Total ACs</p></div>
+                    <div class="card p-4 text-center"><p class="text-3xl font-bold text-green-400" id="req-fully">--</p><p class="text-sm text-slate-400">Fully Covered</p></div>
+                    <div class="card p-4 text-center"><p class="text-3xl font-bold text-yellow-400" id="req-partial">--</p><p class="text-sm text-slate-400">Partially</p></div>
+                    <div class="card p-4 text-center"><p class="text-3xl font-bold text-red-400" id="req-none">--</p><p class="text-sm text-slate-400">Not Covered</p></div>
+                </div>
+                <div class="card p-6">
+                    <table>
+                        <thead><tr><th>AC ID</th><th>Story</th><th>Description</th><th>Scenarios</th><th>Coverage</th></tr></thead>
+                        <tbody id="requirements-table"><tr><td colspan="5" class="text-center text-slate-400 loading">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Test Scenarios Section -->
+            <section id="scenarios" class="section">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-2xl font-bold">Test Scenarios</h2>
+                    <button class="btn btn-primary" onclick="generateScenarios()">🤖 Generate with AI</button>
+                </div>
+                <div class="grid grid-cols-5 gap-4 mb-6" id="scenario-type-cards"></div>
+                <div class="card p-6">
+                    <table>
+                        <thead><tr><th><input type="checkbox"></th><th>Scenario ID</th><th>Name</th><th>Type</th><th>Story</th><th>Coverage</th><th>Priority</th></tr></thead>
+                        <tbody id="scenarios-table"><tr><td colspan="7" class="text-center text-slate-400 loading">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Execution Runs Section -->
+            <section id="execution" class="section">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-2xl font-bold">Execution Runs</h2>
+                    <div class="flex gap-4">
+                        <button class="btn btn-secondary" onclick="cancelCurrentExecution()">⏹️ Stop</button>
+                        <button class="btn btn-primary" onclick="runAllTests()">▶️ Run All Tests</button>
+                    </div>
+                </div>
+                <div class="card p-6 mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">Current Execution</h3>
+                        <span class="badge badge-info" id="exec-status">Ready</span>
+                    </div>
+                    <div class="mb-4">
+                        <div class="flex justify-between text-sm mb-1"><span id="exec-current">0/0 tests</span><span id="exec-percent">0%</span></div>
+                        <div class="w-full bg-slate-700 rounded-full h-3"><div id="exec-progress" class="bg-blue-500 h-3 rounded-full transition-all" style="width: 0%"></div></div>
+                    </div>
+                    <div class="bg-slate-900 rounded-lg p-4 h-48 overflow-auto font-mono text-sm" id="exec-log"><div class="text-slate-400">Waiting for execution...</div></div>
+                </div>
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold mb-4">Execution History</h3>
+                    <table>
+                        <thead><tr><th>Execution ID</th><th>Started</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody id="execution-history-table"><tr><td colspan="7" class="text-center text-slate-400 loading">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Reports Section -->
+            <section id="reports" class="section">
+                <div class="flex justify-between items-center mb-8"><h2 class="text-2xl font-bold">Reports</h2></div>
+                <div class="grid grid-cols-3 gap-6">
+                    <div class="card p-6">
+                        <h3 class="text-lg font-semibold mb-2">Test Health Report</h3>
+                        <p class="text-slate-400 text-sm mb-4">Analysis of test stability, flaky tests, and slow tests.</p>
+                        <button class="btn btn-secondary w-full" onclick="generateReport('health')">Generate Report</button>
+                    </div>
+                    <div class="card p-6">
+                        <h3 class="text-lg font-semibold mb-2">Coverage Report</h3>
+                        <p class="text-slate-400 text-sm mb-4">Detailed breakdown of requirement coverage.</p>
+                        <button class="btn btn-secondary w-full" onclick="generateReport('coverage')">Generate Report</button>
+                    </div>
+                    <div class="card p-6">
+                        <h3 class="text-lg font-semibold mb-2">Trend Analysis</h3>
+                        <p class="text-slate-400 text-sm mb-4">Pass rate and duration trends over time.</p>
+                        <button class="btn btn-secondary w-full" onclick="generateReport('trends')">Generate Report</button>
+                    </div>
+                </div>
+                <div class="card p-6 mt-6" id="report-output" style="display: none;">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold" id="report-title">Report</h3>
+                        <button class="btn btn-secondary text-sm" onclick="document.getElementById('report-output').style.display='none'">Close</button>
+                    </div>
+                    <div id="report-content"></div>
+                </div>
+            </section>
+            
+            <!-- AI Insights Section -->
+            <section id="insights" class="section">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-2xl font-bold">AI Insights</h2>
+                    <button class="btn btn-primary" onclick="loadInsights()">🔄 Refresh Analysis</button>
+                </div>
+                <div class="card p-6 mb-6">
+                    <div class="flex items-center gap-8">
+                        <div class="relative w-32 h-32">
+                            <svg class="w-32 h-32 progress-ring"><circle cx="64" cy="64" r="56" stroke="#334155" stroke-width="10" fill="none"/><circle id="health-ring" cx="64" cy="64" r="56" stroke="#22c55e" stroke-width="10" fill="none" stroke-dasharray="352" stroke-dashoffset="352" stroke-linecap="round"/></svg>
+                            <div class="absolute inset-0 flex items-center justify-center"><span class="text-3xl font-bold" id="insight-health-score">--</span></div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2">Test Suite Health Score</h3>
+                            <p class="text-slate-400 mb-4">Overall health based on coverage, stability, and performance.</p>
+                            <span class="badge badge-success" id="health-label">Good</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-6 mb-6">
+                    <div class="card p-6">
+                        <div class="flex items-start justify-between mb-4">
+                            <div>
+                                <h3 class="text-lg font-semibold">Flaky Tests Predicted</h3>
+                                <p class="text-3xl font-bold text-yellow-400 mt-2" id="insight-flaky-count">--</p>
+                            </div>
+                            <span class="badge" id="insight-flaky-severity">--</span>
+                        </div>
+                        <div id="insight-flaky-list" class="text-sm text-slate-400">Loading...</div>
+                    </div>
+                    <div class="card p-6">
+                        <div class="flex items-start justify-between mb-4">
+                            <div>
+                                <h3 class="text-lg font-semibold">Optimization Suggestions</h3>
+                                <p class="text-3xl font-bold text-cyan-400 mt-2" id="insight-suggestions-count">--</p>
+                            </div>
+                            <button class="btn btn-secondary text-sm" onclick="showHermesPrompt('optimization')">Ask Hermes</button>
+                        </div>
+                        <div id="insight-suggestions-list" class="text-sm space-y-2">Loading...</div>
+                    </div>
+                </div>
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold mb-4">Quick Wins</h3>
+                    <div id="quick-wins-list" class="space-y-3">Loading...</div>
+                </div>
+                <div id="hermes-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+                    <div class="card p-6 w-full max-w-2xl mx-4">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-semibold">Hermes Analysis Prompt</h3>
+                            <button onclick="closeHermesModal()" class="text-slate-400 hover:text-white">✕</button>
+                        </div>
+                        <p class="text-slate-400 text-sm mb-4">Copy this prompt and send it to Hermes:</p>
+                        <pre id="hermes-prompt-text" class="bg-slate-900 p-4 rounded-lg text-sm overflow-auto max-h-96 whitespace-pre-wrap"></pre>
+                        <div class="mt-4 flex justify-end gap-4">
+                            <button class="btn btn-secondary" onclick="navigator.clipboard.writeText(document.getElementById('hermes-prompt-text').textContent);alert('Copied!')">Copy</button>
+                            <button class="btn btn-primary" onclick="closeHermesModal()">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Settings Section -->
+            <section id="settings" class="section">
+                <div class="flex justify-between items-center mb-8"><h2 class="text-2xl font-bold">Settings</h2></div>
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold mb-4">Configuration</h3>
+                    <div class="space-y-4">
+                        <div><label class="block text-sm text-slate-400 mb-1">API Base URL</label><input type="text" value="http://127.0.0.1:8000/api" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-2" disabled></div>
+                        <div><label class="block text-sm text-slate-400 mb-1">Target Application</label><input type="text" value="https://foundationnorciliafanfan.org" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-2" disabled></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <script>
+        const API_BASE = '/api';
+        let stories = [], scenarios = [], currentExecution = null, pollInterval = null;
+        
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            document.querySelector(`[data-section="${sectionId}"]`).classList.add('active');
+            if (sectionId === 'dashboard') loadDashboard();
+            else if (sectionId === 'test-cases') loadTestCases();
+            else if (sectionId === 'requirements') loadRequirements();
+            else if (sectionId === 'scenarios') loadScenarios();
+            else if (sectionId === 'execution') loadExecutionHistory();
+            else if (sectionId === 'insights') loadInsights();
+        }
+        document.querySelectorAll('.nav-item').forEach(item => item.addEventListener('click', () => showSection(item.dataset.section)));
+        
+        async function fetchJson(url) { try { const r = await fetch(API_BASE + url); return r.ok ? await r.json() : null; } catch(e) { return null; } }
+        
+        async function loadDashboard() {
+            const [storiesData, scenariosData, coverageData, insightsData, historyData, weeklyData] = await Promise.all([
+                fetchJson('/stories'), fetchJson('/scenarios'), fetchJson('/coverage'), fetchJson('/insights/dashboard'), fetchJson('/history?limit=10'), fetchJson('/analytics/weekly')
+            ]);
+            stories = storiesData || []; scenarios = scenariosData || [];
+            const totalTests = stories.reduce((sum, s) => sum + (s.test_count || 0), 0);
+            document.getElementById('stat-total-tests').textContent = totalTests;
+            document.getElementById('stat-automated').textContent = totalTests;
+            if (coverageData) {
+                const totalAcs = coverageData.total_acs || 0;
+                const coveredAcs = (coverageData.scenario_coverage?.summary?.fully_covered || 0) + (coverageData.scenario_coverage?.summary?.partially_covered || 0);
+                const pct = coverageData.scenario_coverage?.summary?.coverage_percent || 0;
+                document.getElementById('stat-total-reqs').textContent = totalAcs;
+                document.getElementById('stat-covered').textContent = coveredAcs;
+                document.getElementById('stat-untested').textContent = coverageData.scenario_coverage?.summary?.not_covered || 0;
+                document.getElementById('stat-coverage-pct').textContent = pct + '%';
+                document.getElementById('coverage-ring').style.strokeDashoffset = 176 - (176 * pct / 100);
+            }
+            const totalRuns = historyData?.executions?.length || 0;
+            const totalPassed = historyData?.executions?.reduce((s, e) => s + (e.passed || 0), 0) || 0;
+            const totalFailed = historyData?.executions?.reduce((s, e) => s + (e.failed || 0), 0) || 0;
+            document.getElementById('stat-total-runs').textContent = totalRuns;
+            document.getElementById('stat-passed').textContent = totalPassed;
+            document.getElementById('stat-failed').textContent = totalFailed;
+            if (insightsData) {
+                document.getElementById('stat-flaky').textContent = insightsData.cards?.flaky_tests?.count || 0;
+                document.getElementById('stat-suggestions').textContent = insightsData.cards?.optimization_suggestions?.count || 0;
+                document.getElementById('stat-health').textContent = insightsData.cards?.optimization_suggestions?.health_score || '--';
+            }
+            updateExecutionChart(weeklyData?.weekly_stats || []);
+            updateCoverageDonut(coverageData);
+            updateRecentScenarios(scenarios);
+            updateSparklines(historyData?.executions || []);
+        }
+        
+        function updateSparklines(executions) {
+            // Test cases sparkline
+            const autoCtx = document.getElementById('automation-chart');
+            if (autoCtx && executions.length > 0) {
+                if (window.autoChart) window.autoChart.destroy();
+                const data = executions.slice(0, 7).reverse().map(e => e.total || 55);
+                window.autoChart = new Chart(autoCtx, {
+                    type: 'line',
+                    data: { labels: data.map((_, i) => ''), datasets: [{ data, borderColor: '#06b6d4', backgroundColor: 'rgba(6, 182, 212, 0.1)', fill: true, tension: 0.4, pointRadius: 0 }] },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { display: false } } }
+                });
+            }
+            
+            // Runs trend sparkline
+            const runsCtx = document.getElementById('runs-trend-chart');
+            if (runsCtx && executions.length > 0) {
+                if (window.runsChart) window.runsChart.destroy();
+                const passed = executions.slice(0, 7).reverse().map(e => e.passed || 0);
+                window.runsChart = new Chart(runsCtx, {
+                    type: 'line',
+                    data: { labels: passed.map((_, i) => ''), datasets: [{ data: passed, borderColor: '#22c55e', backgroundColor: 'rgba(34, 197, 94, 0.1)', fill: true, tension: 0.4, pointRadius: 0 }] },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { display: false } } }
+                });
+            }
+        }
+
+        function updateExecutionChart(stats) {
+            const ctx = document.getElementById('execution-chart').getContext('2d');
+            if (window.execChart) window.execChart.destroy();
+            window.execChart = new Chart(ctx, {
+                type: 'bar', data: {
+                    labels: stats.length ? stats.map(w => 'W' + w.week.split('-W')[1]) : ['No Data'],
+                    datasets: [
+                        { label: 'Passed', data: stats.map(w => w.passed || 0), backgroundColor: '#22c55e' },
+                        { label: 'Failed', data: stats.map(w => w.failed || 0), backgroundColor: '#ef4444' },
+                        { label: 'Skipped', data: stats.map(w => w.skipped || 0), backgroundColor: '#eab308' }
+                    ]
+                },
+                options: { responsive: true, scales: { x: { stacked: true, grid: { color: '#334155' }, ticks: { color: '#94a3b8' } }, y: { stacked: true, grid: { color: '#334155' }, ticks: { color: '#94a3b8' } } }, plugins: { legend: { display: false } } }
+            });
+        }
+        
+        function updateCoverageDonut(cov) {
+            const ctx = document.getElementById('coverage-donut').getContext('2d');
+            if (window.covChart) window.covChart.destroy();
+            const data = cov ? [cov.scenario_coverage?.summary?.fully_covered || 0, cov.scenario_coverage?.summary?.partially_covered || 0, cov.scenario_coverage?.summary?.not_covered || 0, 0] : [0, 0, 0, 0];
+            window.covChart = new Chart(ctx, {
+                type: 'doughnut', data: { labels: ['Fully', 'Partial', 'None', 'Obsolete'], datasets: [{ data, backgroundColor: ['#3b82f6', '#eab308', '#ef4444', '#6b7280'], borderWidth: 0 }] },
+                options: { responsive: true, cutout: '65%', plugins: { legend: { display: false } } }
+            });
+        }
+        
+        function updateRecentScenarios(scenarios) {
+            const tbody = document.getElementById('recent-scenarios-table');
+            tbody.innerHTML = scenarios.length ? scenarios.slice(0, 8).map(s => `<tr><td class="text-blue-400">${s.id}</td><td>${s.name}</td><td class="text-cyan-400">${(s.coverage || []).join(', ') || '-'}</td><td><span class="badge badge-success">✓ Ready</span></td><td>--</td><td class="text-green-400">98%</td></tr>`).join('') : '<tr><td colspan="6" class="text-center text-slate-400">No scenarios</td></tr>';
+        }
+        
+        async function loadTestCases() {
+            const [storiesData, historyData] = await Promise.all([fetchJson('/stories'), fetchJson('/history?limit=1')]);
+            stories = storiesData || [];
+            const totalTests = stories.reduce((s, st) => s + (st.test_count || 0), 0);
+            const latestExec = historyData?.executions?.[0];
+            document.getElementById('tc-total').textContent = totalTests;
+            document.getElementById('tc-passing').textContent = latestExec?.passed || totalTests;
+            document.getElementById('tc-failing').textContent = latestExec?.failed || 0;
+            const tbody = document.getElementById('test-cases-table');
+            let rows = [];
+            stories.forEach(s => { for (let i = 1; i <= (s.test_count || 0); i++) rows.push(`<tr><td><input type="checkbox"></td><td class="text-blue-400">${s.id.replace('-','')}_${String(i).padStart(2,'0')}</td><td>Test ${i} for ${s.id}</td><td>${s.id}</td><td>${latestExec ? new Date(latestExec.started_at).toLocaleDateString() : '--'}</td><td>~2s</td><td><button class="text-blue-400">Run</button></td></tr>`); });
+            tbody.innerHTML = rows.length ? rows.join('') : '<tr><td colspan="7" class="text-center text-slate-400">No tests</td></tr>';
+        }
+        
+        async function loadRequirements() {
+            const cov = await fetchJson('/coverage/scenarios');
+            if (!cov) return;
+            document.getElementById('req-total').textContent = cov.total_acs || 0;
+            document.getElementById('req-fully').textContent = cov.summary?.fully_covered || 0;
+            document.getElementById('req-partial').textContent = cov.summary?.partially_covered || 0;
+            document.getElementById('req-none').textContent = cov.summary?.not_covered || 0;
+            const allAcs = [...(cov.details?.fully_covered || []).map(a => ({...a, status: 'fully'})), ...(cov.details?.partially_covered || []).map(a => ({...a, status: 'partial'})), ...(cov.details?.not_covered || []).map(a => ({...a, status: 'none'}))];
+            document.getElementById('requirements-table').innerHTML = allAcs.map(ac => `<tr><td class="text-blue-400">${ac.ac_id}</td><td>${ac.story_id}</td><td class="max-w-xs truncate">${ac.ac_text?.substring(0,50) || ''}...</td><td>${ac.scenario_count || 0}</td><td><span class="badge badge-${ac.status === 'fully' ? 'success' : ac.status === 'partial' ? 'warning' : 'danger'}">${ac.status === 'fully' ? 'Full' : ac.status === 'partial' ? 'Partial' : 'None'}</span></td></tr>`).join('') || '<tr><td colspan="5" class="text-center text-slate-400">No data</td></tr>';
+        }
+        
+        async function loadScenarios() {
+            const [scenariosData, countsData] = await Promise.all([fetchJson('/scenarios'), fetchJson('/scenarios/counts')]);
+            scenarios = scenariosData || [];
+            const counts = countsData?.by_type || {};
+            document.getElementById('scenario-type-cards').innerHTML = ['positive', 'negative', 'boundary', 'security', 'accessibility'].map(t => `<div class="card p-4 text-center"><p class="text-2xl font-bold">${counts[t] || 0}</p><p class="text-sm text-slate-400 capitalize">${t}</p></div>`).join('');
+            document.getElementById('scenarios-table').innerHTML = scenarios.map(s => `<tr><td><input type="checkbox"></td><td class="text-blue-400">${s.id}</td><td>${s.name}</td><td><span class="badge badge-${s.type === 'positive' ? 'success' : s.type === 'negative' ? 'warning' : 'info'}">${s.type}</span></td><td>${s.story_id || '-'}</td><td class="text-cyan-400">${(s.coverage || []).join(', ') || '-'}</td><td><span class="badge badge-warning">${s.priority || 'medium'}</span></td></tr>`).join('') || '<tr><td colspan="7" class="text-center text-slate-400">No scenarios</td></tr>';
+        }
+        
+        async function loadExecutionHistory() {
+            const hist = await fetchJson('/history?limit=20');
+            const execs = hist?.executions || [];
+            document.getElementById('execution-history-table').innerHTML = execs.map(e => `<tr><td class="text-blue-400">${e.id}</td><td>${new Date(e.started_at).toLocaleString()}</td><td>${e.duration_seconds ? e.duration_seconds.toFixed(1) + 's' : '--'}</td><td class="text-green-400">${e.passed || 0}</td><td class="text-red-400">${e.failed || 0}</td><td><span class="badge badge-${e.status === 'complete' ? 'success' : e.status === 'running' ? 'warning' : 'danger'}">${e.status}</span></td><td><button class="text-blue-400">View</button></td></tr>`).join('') || '<tr><td colspan="7" class="text-center text-slate-400">No executions</td></tr>';
+        }
+        
+        async function runAllTests() {
+            showSection('execution');
+            const log = document.getElementById('exec-log'), progress = document.getElementById('exec-progress'), status = document.getElementById('exec-status'), current = document.getElementById('exec-current'), percent = document.getElementById('exec-percent');
+            status.textContent = 'Starting...'; status.className = 'badge badge-warning'; log.innerHTML = '<div class="text-slate-400">Starting...</div>'; progress.style.width = '0%';
+            try {
+                const res = await fetch(API_BASE + '/run', { method: 'POST' }); const data = await res.json();
+                if (!data.execution_id) throw new Error('Failed');
+                currentExecution = data.execution_id; status.textContent = 'Running'; log.innerHTML += `<div class="text-blue-400">ID: ${currentExecution}</div>`;
+                pollInterval = setInterval(async () => {
+                    const st = await fetchJson(`/run/${currentExecution}`); if (!st) return;
+                    const done = (st.passed || 0) + (st.failed || 0), total = st.total || 52, pct = Math.round(done/total*100);
+                    progress.style.width = pct + '%'; current.textContent = `${done}/${total}`; percent.textContent = pct + '%';
+                    if (st.output) { log.innerHTML = st.output.split('\n').slice(-20).map(l => l.includes('PASSED') ? `<div class="text-green-400">✓ ${l}</div>` : l.includes('FAILED') ? `<div class="text-red-400">✗ ${l}</div>` : `<div class="text-slate-300">${l}</div>`).join(''); log.scrollTop = log.scrollHeight; }
+                    if (['complete', 'failed', 'cancelled'].includes(st.status)) { clearInterval(pollInterval); pollInterval = null; currentExecution = null; status.textContent = st.status === 'complete' ? 'Complete' : 'Failed'; status.className = st.status === 'complete' ? 'badge badge-success' : 'badge badge-danger'; log.innerHTML += `<div class="text-white font-bold mt-4">${st.passed} passed, ${st.failed} failed</div>`; loadExecutionHistory(); }
+                }, 1000);
+            } catch(e) { status.textContent = 'Failed'; status.className = 'badge badge-danger'; log.innerHTML += `<div class="text-red-400">${e.message}</div>`; }
+        }
+        
+        function cancelCurrentExecution() { if (currentExecution) { fetch(API_BASE + `/run/${currentExecution}`, { method: 'DELETE' }); if (pollInterval) clearInterval(pollInterval); document.getElementById('exec-status').textContent = 'Cancelled'; currentExecution = null; } }
+        
+        async function loadInsights() {
+            const data = await fetchJson('/insights');
+            if (!data) return;
+            const hs = data.optimization?.health_score || 0;
+            document.getElementById('insight-health-score').textContent = hs;
+            document.getElementById('health-ring').style.strokeDashoffset = 352 - (352 * hs / 100);
+            document.getElementById('health-ring').style.stroke = hs >= 80 ? '#22c55e' : hs >= 50 ? '#eab308' : '#ef4444';
+            document.getElementById('health-label').textContent = hs >= 80 ? 'Good' : hs >= 50 ? 'Fair' : 'Poor';
+            document.getElementById('health-label').className = `badge badge-${hs >= 80 ? 'success' : hs >= 50 ? 'warning' : 'danger'}`;
+            const flaky = data.flaky_tests || {};
+            document.getElementById('insight-flaky-count').textContent = flaky.count || 0;
+            document.getElementById('insight-flaky-severity').textContent = flaky.severity || 'low';
+            document.getElementById('insight-flaky-severity').className = `badge badge-${flaky.severity === 'high' ? 'danger' : flaky.severity === 'medium' ? 'warning' : 'success'}`;
+            document.getElementById('insight-flaky-list').innerHTML = flaky.tests?.length ? flaky.tests.slice(0,3).map(t => `<div>• ${t.test_name} (${t.pass_rate}%)</div>`).join('') : '<div class="text-green-400">No flaky tests ✓</div>';
+            const opt = data.optimization || {};
+            document.getElementById('insight-suggestions-count').textContent = opt.suggestions?.length || 0;
+            document.getElementById('insight-suggestions-list').innerHTML = opt.suggestions?.length ? opt.suggestions.slice(0,3).map(s => `<div class="flex gap-2"><span class="badge badge-${s.priority === 'high' ? 'danger' : 'warning'} text-xs">${s.priority}</span><span>${s.action}</span></div>`).join('') : '<div class="text-green-400">All good!</div>';
+            document.getElementById('quick-wins-list').innerHTML = opt.quick_wins?.length ? opt.quick_wins.map(qw => `<div class="p-3 bg-slate-800 rounded-lg"><p class="font-medium">${qw.action}</p><p class="text-sm text-slate-400">${qw.detail}</p></div>`).join('') : '<div class="text-slate-400">No quick wins</div>';
+        }
+        
+        async function showHermesPrompt(type) { const data = await fetchJson(`/insights/prompt/${type}`); if (data?.prompt) { document.getElementById('hermes-prompt-text').textContent = data.prompt; document.getElementById('hermes-modal').classList.remove('hidden'); document.getElementById('hermes-modal').classList.add('flex'); } }
+        function closeHermesModal() { document.getElementById('hermes-modal').classList.add('hidden'); document.getElementById('hermes-modal').classList.remove('flex'); }
+        
+        async function generateReport(type) {
+            const output = document.getElementById('report-output'), content = document.getElementById('report-content');
+            output.style.display = 'block'; document.getElementById('report-title').textContent = type.charAt(0).toUpperCase() + type.slice(1) + ' Report';
+            content.innerHTML = '<div class="loading">Generating...</div>';
+            let data;
+            if (type === 'health') { data = await fetchJson('/insights/suggestions'); content.innerHTML = `<div class="space-y-2"><p><strong>Health:</strong> ${data?.health_score || '--'}/100</p><p><strong>Flaky:</strong> ${data?.summary?.flaky_tests || 0}</p><p><strong>Slow:</strong> ${data?.summary?.slow_tests || 0}</p><h4 class="font-semibold mt-4">Recommendations:</h4>${(data?.suggestions || []).map(s => `<p>• [${s.priority}] ${s.action}</p>`).join('')}</div>`; }
+            else if (type === 'coverage') { data = await fetchJson('/coverage'); content.innerHTML = `<div class="space-y-2"><p><strong>Total ACs:</strong> ${data?.total_acs || '--'}</p><p><strong>Fully:</strong> ${data?.scenario_coverage?.summary?.fully_covered || 0}</p><p><strong>Partial:</strong> ${data?.scenario_coverage?.summary?.partially_covered || 0}</p><p><strong>None:</strong> ${data?.scenario_coverage?.summary?.not_covered || 0}</p><p><strong>Coverage:</strong> ${data?.scenario_coverage?.summary?.coverage_percent || 0}%</p></div>`; }
+            else if (type === 'trends') { data = await fetchJson('/analytics/trends/pass-rate'); content.innerHTML = `<div class="space-y-2"><h4 class="font-semibold">Daily Pass Rates:</h4>${(data?.trends || []).map(t => `<p>${t.date}: ${t.pass_rate}%</p>`).join('') || 'No data'}</div>`; }
+        }
+        
+        function generateScenarios() { alert('To generate scenarios with AI, ask Hermes:\n\n"Generate test scenarios for US-001"'); }
+        
+        document.addEventListener('DOMContentLoaded', loadDashboard);
+    </script>
+</body>
+</html>

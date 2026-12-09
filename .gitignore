@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Testing
+.pytest_cache/
+htmlcov/
+.coverage
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+data/history.db
+*.db-journal
+
+# Don't ignore test data (we want scenarios in git)
+!test-data/

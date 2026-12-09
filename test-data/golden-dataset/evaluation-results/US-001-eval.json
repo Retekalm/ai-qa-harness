@@ -1,0 +1,140 @@
+{
+  "story_id": "US-001",
+  "timestamp": "2026-12-08T12:26:20.024362",
+  "coverage_score": 100.0,
+  "completeness_score": 100.0,
+  "bonus_score": 0.0,
+  "total_score": 90.0,
+  "passing_threshold": 70,
+  "passed": true,
+  "grade": "good",
+  "coverage_results": [
+    {
+      "ac_id": "AC-001-1",
+      "required_scenarios": 1,
+      "actual_scenarios": 1,
+      "covered": true,
+      "scenario_ids": [
+        "TS-001-01"
+      ]
+    },
+    {
+      "ac_id": "AC-001-2",
+      "required_scenarios": 1,
+      "actual_scenarios": 1,
+      "covered": true,
+      "scenario_ids": [
+        "TS-001-02"
+      ]
+    },
+    {
+      "ac_id": "AC-001-3",
+      "required_scenarios": 1,
+      "actual_scenarios": 1,
+      "covered": true,
+      "scenario_ids": [
+        "TS-001-03"
+      ]
+    },
+    {
+      "ac_id": "AC-001-4",
+      "required_scenarios": 1,
+      "actual_scenarios": 2,
+      "covered": true,
+      "scenario_ids": [
+        "TS-001-04",
+        "TS-001-05"
+      ]
+    },
+    {
+      "ac_id": "AC-001-5",
+      "required_scenarios": 1,
+      "actual_scenarios": 2,
+      "covered": true,
+      "scenario_ids": [
+        "TS-001-06",
+        "TS-001-07"
+      ]
+    }
+  ],
+  "required_matches": [
+    {
+      "golden_id": "golden-001-01",
+      "generated_id": "TS-001-01",
+      "matched": true,
+      "match_type": "name",
+      "confidence": 0.9,
+      "notes": "Name 'successful contact form submission with all fields' matches pattern 'valid|successful|submit.*form'"
+    },
+    {
+      "golden_id": "golden-001-02",
+      "generated_id": "TS-001-02",
+      "matched": true,
+      "match_type": "name",
+      "confidence": 0.9,
+      "notes": "Name 'form validation - submit with empty required fields' matches pattern 'empty|required|validation.*empty'"
+    },
+    {
+      "golden_id": "golden-001-03",
+      "generated_id": "TS-001-03",
+      "matched": true,
+      "match_type": "name",
+      "confidence": 0.9,
+      "notes": "Name 'form validation - invalid email format' matches pattern 'invalid.*email|email.*invalid|email.*format'"
+    },
+    {
+      "golden_id": "golden-001-04",
+      "generated_id": "TS-001-04",
+      "matched": true,
+      "match_type": "name",
+      "confidence": 0.9,
+      "notes": "Name 'subject dropdown displays all options' matches pattern 'dropdown|subject|select'"
+    },
+    {
+      "golden_id": "golden-001-05",
+      "generated_id": "TS-001-06",
+      "matched": true,
+      "match_type": "name",
+      "confidence": 0.9,
+      "notes": "Name 'phone field accepts formatted number' matches pattern 'phone|format|number'"
+    }
+  ],
+  "expected_matches": [
+    {
+      "golden_id": "golden-001-06",
+      "generated_id": "TS-001-09",
+      "matched": true,
+      "match_type": "name",
+      "confidence": 0.9,
+      "notes": "Name 'honeypot field prevents bot submission' matches pattern 'honeypot|spam|bot'"
+    },
+    {
+      "golden_id": "golden-001-07",
+      "generated_id": "TS-001-10",
+      "matched": true,
+      "match_type": "name",
+      "confidence": 0.9,
+      "notes": "Name 'xss prevention in message field' matches pattern 'xss|script|injection|sanitiz'"
+    },
+    {
+      "golden_id": "golden-001-08",
+      "generated_id": "TS-001-08",
+      "matched": true,
+      "match_type": "name",
+      "confidence": 0.9,
+      "notes": "Name 'message field accepts minimum content' matches pattern 'minimum|short|length'"
+    }
+  ],
+  "optional_matches": [],
+  "total_generated": 10,
+  "required_found": 5,
+  "required_total": 5,
+  "expected_found": 3,
+  "expected_total": 4,
+  "optional_found": 0,
+  "optional_total": 2,
+  "missing_coverage": [],
+  "recommendations": [
+    "Consider adding more expected scenario types (found 3/4)"
+  ]
+}

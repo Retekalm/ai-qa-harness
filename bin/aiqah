@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# AI-QA Harness CLI wrapper
+# Ensures we use the project's venv Python
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+VENV_PYTHON="$PROJECT_ROOT/.venv/bin/python"
+
+if [ ! -f "$VENV_PYTHON" ]; then
+    echo "Error: venv not found. Run: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt"
+    exit 1
+fi
+
+export PYTHONPATH=""
+exec "$VENV_PYTHON" "$PROJECT_ROOT/bin/aiqah.py" "$@"

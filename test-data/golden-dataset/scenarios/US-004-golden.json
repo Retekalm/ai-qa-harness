@@ -1,0 +1,78 @@
+{
+  "story_id": "US-004",
+  "story_title": "Donation Flow",
+  "version": "1.0",
+  "verified_by": "Human QA Engineer",
+  "verified_date": "2026-12-08",
+  
+  "required_scenarios": [
+    {
+      "id": "golden-004-01",
+      "type": "positive",
+      "name_pattern": "toggle|one-time|monthly",
+      "must_cover": ["AC-004-1"],
+      "required_steps": ["find toggles"],
+      "required_assertions": ["toggles visible"]
+    },
+    {
+      "id": "golden-004-02",
+      "type": "positive",
+      "name_pattern": "preset|amount|\\$25|\\$50|\\$100",
+      "must_cover": ["AC-004-2"],
+      "required_steps": ["find amount buttons"],
+      "required_assertions": ["amounts visible"]
+    },
+    {
+      "id": "golden-004-03",
+      "type": "positive",
+      "name_pattern": "custom|input|amount",
+      "must_cover": ["AC-004-3"],
+      "required_steps": ["enter custom amount"],
+      "required_assertions": ["amount accepted"]
+    }
+  ],
+  
+  "expected_scenarios": [
+    {
+      "id": "golden-004-04",
+      "type": "positive",
+      "name_pattern": "select.*amount|click.*amount",
+      "rationale": "Should test selecting preset amounts"
+    },
+    {
+      "id": "golden-004-05",
+      "type": "positive",
+      "name_pattern": "change.*selection|different.*amount",
+      "rationale": "Should test changing selections"
+    },
+    {
+      "id": "golden-004-06",
+      "type": "positive",
+      "name_pattern": "coming.*soon|launch",
+      "rationale": "Should verify coming soon status"
+    }
+  ],
+  
+  "optional_scenarios": [
+    {
+      "id": "golden-004-07",
+      "type": "boundary",
+      "name_pattern": "zero|large|maximum"
+    }
+  ],
+  
+  "coverage_requirements": {
+    "AC-004-1": {"min_scenarios": 1, "types": ["positive"]},
+    "AC-004-2": {"min_scenarios": 1, "types": ["positive"]},
+    "AC-004-3": {"min_scenarios": 1, "types": ["positive"]}
+  },
+  
+  "scoring": {
+    "coverage_weight": 0.5,
+    "completeness_weight": 0.4,
+    "bonus_weight": 0.1,
+    "passing_threshold": 70,
+    "good_threshold": 85,
+    "excellent_threshold": 95
+  }
+}

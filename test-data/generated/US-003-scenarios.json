@@ -1,0 +1,103 @@
+{
+  "story_id": "US-003",
+  "story_title": "Site Navigation",
+  "target_url": "https://foundationnorciliafanfan.org",
+  "scenarios": [
+    {
+      "id": "TS-003-01",
+      "type": "positive",
+      "name": "Header nav links visible on desktop",
+      "description": "Verify all navigation links are visible in header",
+      "coverage": ["AC-003-1"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-003-02",
+      "type": "positive",
+      "name": "Donate button visible in header",
+      "description": "Verify donate CTA is prominent in navigation",
+      "coverage": ["AC-003-1", "AC-003-5"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-003-03",
+      "type": "positive",
+      "name": "Navigate to About page",
+      "description": "Verify About Us link navigates correctly",
+      "coverage": ["AC-003-2"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-003-04",
+      "type": "positive",
+      "name": "Navigate to Programs page",
+      "description": "Verify Programs link navigates correctly",
+      "coverage": ["AC-003-2"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-003-05",
+      "type": "positive",
+      "name": "Navigate to Events page",
+      "description": "Verify Events link navigates correctly",
+      "coverage": ["AC-003-2"],
+      "priority": "medium"
+    },
+    {
+      "id": "TS-003-06",
+      "type": "positive",
+      "name": "Navigate to Contact page",
+      "description": "Verify Contact link navigates correctly",
+      "coverage": ["AC-003-2"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-003-07",
+      "type": "positive",
+      "name": "Navigate to Donate page",
+      "description": "Verify Donate link navigates correctly",
+      "coverage": ["AC-003-2", "AC-003-5"],
+      "priority": "critical"
+    },
+    {
+      "id": "TS-003-08",
+      "type": "positive",
+      "name": "Logo links to homepage",
+      "description": "Verify clicking logo returns to home",
+      "coverage": ["AC-003-4"],
+      "priority": "medium"
+    },
+    {
+      "id": "TS-003-09",
+      "type": "positive",
+      "name": "Mobile hamburger menu appears",
+      "description": "Verify hamburger icon visible on mobile viewport",
+      "coverage": ["AC-003-3"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-003-10",
+      "type": "positive",
+      "name": "Mobile menu opens when clicked",
+      "description": "Verify mobile menu expands on tap",
+      "coverage": ["AC-003-3"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-003-11",
+      "type": "accessibility",
+      "name": "Skip to content link exists",
+      "description": "Verify skip navigation link for accessibility",
+      "coverage": ["AC-003-6"],
+      "priority": "medium"
+    }
+  ],
+  "coverage_matrix": {
+    "AC-003-1": ["TS-003-01", "TS-003-02"],
+    "AC-003-2": ["TS-003-03", "TS-003-04", "TS-003-05", "TS-003-06", "TS-003-07"],
+    "AC-003-3": ["TS-003-09", "TS-003-10"],
+    "AC-003-4": ["TS-003-08"],
+    "AC-003-5": ["TS-003-02", "TS-003-07"],
+    "AC-003-6": ["TS-003-11"]
+  }
+}

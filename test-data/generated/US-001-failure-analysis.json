@@ -1,0 +1,110 @@
+{
+  "execution_id": "run-20261208-121500",
+  "timestamp": "2026-12-08T12:15:00Z",
+  "story_id": "US-001",
+  "failures": [
+    {
+      "test_id": "test_validation_empty_required_fields",
+      "scenario_id": "TS-001-02",
+      "classification": {
+        "primary": "test_defect",
+        "confidence": 0.85,
+        "secondary_possibility": "application_behavior_difference"
+      },
+      "analysis": {
+        "error_summary": "AssertionError: Name field should be invalid when empty",
+        "observation": "The test checked HTML5 native validity (input.validity.valid) but the form uses React-based validation with custom error handling rather than native HTML5 validation attributes",
+        "evidence": [
+          "The input element has aria-invalid='false' even without submission",
+          "No 'required' HTML attribute visible in the DOM snapshot",
+          "Form likely uses React Hook Form or similar library for validation",
+          "Validation may only trigger on form submission or blur events"
+        ],
+        "root_cause_hypothesis": "The form uses JavaScript-based validation (React form library) instead of HTML5 native validation. The test incorrectly assumes HTML5 validity API is used.",
+        "selector_analysis": {
+          "selector_used": "input[name='name']",
+          "selector_valid": true,
+          "selector_issue": "Selector is correct, but validation approach assumption is wrong"
+        }
+      },
+      "recommendations": [
+        {
+          "type": "fix_test",
+          "priority": "high",
+          "action": "Update test to check for React-based validation errors (look for error messages in DOM, aria-invalid changes, or error class additions after blur/submit)",
+          "code_suggestion": "# Instead of checking validity.valid, look for error message elements:\nerror_visible = self.page.locator('[role=\"alert\"], .text-destructive, [data-state=\"error\"]').count() > 0\nassert error_visible, \"Validation error should be displayed\""
+        },
+        {
+          "type": "investigate",
+          "priority": "medium",
+          "action": "Identify the exact validation library used (inspect network requests or React DevTools)"
+        }
+      ],
+      "defect_report": {
+        "should_file": false,
+        "severity": "N/A",
+        "summary": "",
+        "description": "This is a test defect, not an application defect",
+        "steps_to_reproduce": []
+      }
+    },
+    {
+      "test_id": "test_keyboard_navigation",
+      "scenario_id": "TS-accessibility-01",
+      "classification": {
+        "primary": "test_defect",
+        "confidence": 0.75,
+        "secondary_possibility": "application_defect"
+      },
+      "analysis": {
+        "error_summary": "Input field has empty value after keyboard typing attempt",
+        "observation": "The Tab key presses did not focus the name input field, so keyboard.type() typed into the wrong element or no element",
+        "evidence": [
+          "The page has a skip-to-content link that receives first Tab focus",
+          "Navigation menu items likely receive focus before the form",
+          "Test assumed 10 Tab presses would reach the name field, but it didn't",
+          "Value remained empty after type() call"
+        ],
+        "root_cause_hypothesis": "The Tab navigation loop of 10 presses was insufficient to reach the form's name input. The page has more focusable elements (skip link, nav items, donate button) before the form.",
+        "selector_analysis": {
+          "selector_used": "keyboard navigation (Tab)",
+          "selector_valid": true,
+          "selector_issue": "Tab count insufficient to reach form field"
+        }
+      },
+      "recommendations": [
+        {
+          "type": "fix_test",
+          "priority": "high",
+          "action": "Either increase Tab count, or directly focus the form first, or use a smarter approach that tabs until finding the target element",
+          "code_suggestion": "# Option 1: Focus form section first\nself.page.locator('form').focus()\nself.page.keyboard.press('Tab')\n\n# Option 2: Tab until we find the name field\nfor _ in range(30):\n    active_name = self.page.evaluate(\"() => document.activeElement?.name\")\n    if active_name == 'name':\n        break\n    self.page.keyboard.press('Tab')"
+        },
+        {
+          "type": "investigate",
+          "priority": "low",
+          "action": "Count total focusable elements before the form to determine correct Tab count"
+        }
+      ],
+      "defect_report": {
+        "should_file": false,
+        "severity": "N/A",
+        "summary": "",
+        "description": "This is a test defect - the test logic is flawed",
+        "steps_to_reproduce": []
+      }
+    }
+  ],
+  "summary": {
+    "total_failures": 2,
+    "classification_breakdown": {
+      "test_defect": 2,
+      "application_defect": 0,
+      "environment_issue": 0,
+      "flaky": 0
+    },
+    "action_items": [
+      "Fix validation test to use React-based validation checks instead of HTML5 validity API",
+      "Fix keyboard navigation test to handle more focusable elements on page"
+    ]
+  }
+}

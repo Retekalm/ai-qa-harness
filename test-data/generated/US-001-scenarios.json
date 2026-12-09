@@ -1,0 +1,322 @@
+{
+  "story_id": "US-001",
+  "story_title": "Contact Form Submission",
+  "target_url": "https://foundationnorciliafanfan.org/contact",
+  "scenarios": [
+    {
+      "id": "TS-001-01",
+      "type": "positive",
+      "name": "Successful contact form submission with all fields",
+      "description": "Verify that a user can successfully submit the contact form with all required fields filled correctly",
+      "preconditions": ["Contact page is accessible", "Form is in default state"],
+      "steps": [
+        {"action": "navigate", "target": "https://foundationnorciliafanfan.org/contact"},
+        {"action": "fill", "target": "input[name='name']", "value": "Test User"},
+        {"action": "fill", "target": "input[name='email']", "value": "testuser@example.com"},
+        {"action": "fill", "target": "input[name='phone']", "value": "(555) 123-4567"},
+        {"action": "click", "target": "button:has-text('General Inquiry')"},
+        {"action": "click", "target": "text=General Inquiry >> nth=1"},
+        {"action": "fill", "target": "textarea[name='message']", "value": "This is a test message for QA automation purposes. Please disregard."},
+        {"action": "click", "target": "button:has-text('Send Message')"}
+      ],
+      "expected_outcome": {
+        "type": "success",
+        "description": "Form submits successfully and shows confirmation",
+        "assertions": [
+          {"type": "element_visible", "target": "[role='alert'], .success, :text('thank'), :text('received'), :text('sent')", "expected": "true"}
+        ]
+      },
+      "test_data": {
+        "description": "Valid contact form data",
+        "values": {
+          "name": "Test User",
+          "email": "testuser@example.com",
+          "phone": "(555) 123-4567",
+          "subject": "General Inquiry",
+          "message": "This is a test message for QA automation purposes. Please disregard."
+        }
+      },
+      "coverage": ["AC-001-1"],
+      "priority": "critical",
+      "risk": "Users cannot contact the foundation, losing potential donors and volunteers"
+    },
+    {
+      "id": "TS-001-02",
+      "type": "negative",
+      "name": "Form validation - submit with empty required fields",
+      "description": "Verify that the form shows validation errors when submitted without filling required fields",
+      "preconditions": ["Contact page is accessible"],
+      "steps": [
+        {"action": "navigate", "target": "https://foundationnorciliafanfan.org/contact"},
+        {"action": "click", "target": "button:has-text('Send Message')"}
+      ],
+      "expected_outcome": {
+        "type": "error",
+        "description": "Form shows validation errors for required fields",
+        "assertions": [
+          {"type": "element_visible", "target": "[data-test='error'], .error, [role='alert'], :text('required')", "expected": "true"},
+          {"type": "url_contains", "target": "/contact", "expected": "true"}
+        ]
+      },
+      "test_data": {
+        "description": "No data entered",
+        "values": {}
+      },
+      "coverage": ["AC-001-2"],
+      "priority": "high",
+      "risk": "Invalid submissions could reach backend or cause poor user experience"
+    },
+    {
+      "id": "TS-001-03",
+      "type": "negative",
+      "name": "Form validation - invalid email format",
+      "description": "Verify that entering an invalid email format triggers validation error",
+      "preconditions": ["Contact page is accessible"],
+      "steps": [
+        {"action": "navigate", "target": "https://foundationnorciliafanfan.org/contact"},
+        {"action": "fill", "target": "input[name='name']", "value": "Test User"},
+        {"action": "fill", "target": "input[name='email']", "value": "notanemail"},
+        {"action": "fill", "target": "textarea[name='message']", "value": "Test message"},
+        {"action": "click", "target": "button:has-text('Send Message')"}
+      ],
+      "expected_outcome": {
+        "type": "error",
+        "description": "Email validation error is displayed",
+        "assertions": [
+          {"type": "element_visible", "target": ":text('email'), :text('valid'), :text('invalid')", "expected": "true"},
+          {"type": "url_contains", "target": "/contact", "expected": "true"}
+        ]
+      },
+      "test_data": {
+        "description": "Invalid email format",
+        "values": {
+          "name": "Test User",
+          "email": "notanemail",
+          "message": "Test message"
+        }
+      },
+      "coverage": ["AC-001-3"],
+      "priority": "high",
+      "risk": "Invalid emails stored in database, unable to respond to inquiries"
+    },
+    {
+      "id": "TS-001-04",
+      "type": "positive",
+      "name": "Subject dropdown displays all options",
+      "description": "Verify that clicking the subject dropdown shows all expected options",
+      "preconditions": ["Contact page is accessible"],
+      "steps": [
+        {"action": "navigate", "target": "https://foundationnorciliafanfan.org/contact"},
+        {"action": "click", "target": "button:has-text('General Inquiry')"}
+      ],
+      "expected_outcome": {
+        "type": "element_state",
+        "description": "Dropdown displays all subject options",
+        "assertions": [
+          {"type": "element_visible", "target": ":text('General Inquiry')", "expected": "true"},
+          {"type": "element_visible", "target": ":text('Volunteer')", "expected": "true"},
+          {"type": "element_visible", "target": ":text('Donation')", "expected": "true"}
+        ]
+      },
+      "test_data": {
+        "description": "No data needed",
+        "values": {}
+      },
+      "coverage": ["AC-001-4"],
+      "priority": "medium",
+      "risk": "Users cannot categorize their inquiry properly"
+    },
+    {
+      "id": "TS-001-05",
+      "type": "positive",
+      "name": "Subject dropdown selection - Volunteer",
+      "description": "Verify that user can select Volunteer from the subject dropdown",
+      "preconditions": ["Contact page is accessible"],
+      "steps": [
+        {"action": "navigate", "target": "https://foundationnorciliafanfan.org/contact"},
+        {"action": "click", "target": "button:has-text('General Inquiry')"},
+        {"action": "click", "target": "[role='option']:has-text('Volunteer'), :text('Volunteer')"}
+      ],
+      "expected_outcome": {
+        "type": "success",
+        "description": "Volunteer option is selected and displayed",
+        "assertions": [
+          {"type": "element_text", "target": "button[role='combobox'], button:near(label:text('Subject'))", "expected": "Volunteer"}
+        ]
+      },
+      "test_data": {
+        "description": "Selecting Volunteer option",
+        "values": {"subject": "Volunteer"}
+      },
+      "coverage": ["AC-001-4"],
+      "priority": "medium",
+      "risk": "Cannot categorize volunteer inquiries"
+    },
+    {
+      "id": "TS-001-06",
+      "type": "positive",
+      "name": "Phone field accepts formatted number",
+      "description": "Verify that phone field accepts standard US phone format with parentheses",
+      "preconditions": ["Contact page is accessible"],
+      "steps": [
+        {"action": "navigate", "target": "https://foundationnorciliafanfan.org/contact"},
+        {"action": "fill", "target": "input[name='phone']", "value": "(555) 123-4567"}
+      ],
+      "expected_outcome": {
+        "type": "success",
+        "description": "Phone number is accepted without validation error",
+        "assertions": [
+          {"type": "element_value", "target": "input[name='phone']", "expected": "(555) 123-4567"}
+        ]
+      },
+      "test_data": {
+        "description": "Formatted US phone number",
+        "values": {"phone": "(555) 123-4567"}
+      },
+      "coverage": ["AC-001-5"],
+      "priority": "low",
+      "risk": "Users with valid phone numbers cannot submit form"
+    },
+    {
+      "id": "TS-001-07",
+      "type": "positive",
+      "name": "Phone field accepts unformatted number",
+      "description": "Verify that phone field accepts number without formatting",
+      "preconditions": ["Contact page is accessible"],
+      "steps": [
+        {"action": "navigate", "target": "https://foundationnorciliafanfan.org/contact"},
+        {"action": "fill", "target": "input[name='phone']", "value": "5551234567"}
+      ],
+      "expected_outcome": {
+        "type": "success",
+        "description": "Phone number is accepted without validation error",
+        "assertions": [
+          {"type": "element_value", "target": "input[name='phone']", "expected": "5551234567"}
+        ]
+      },
+      "test_data": {
+        "description": "Unformatted phone number",
+        "values": {"phone": "5551234567"}
+      },
+      "coverage": ["AC-001-5"],
+      "priority": "low",
+      "risk": "Users with valid phone numbers cannot submit form"
+    },
+    {
+      "id": "TS-001-08",
+      "type": "boundary",
+      "name": "Message field accepts minimum content",
+      "description": "Verify that message field accepts a very short message",
+      "preconditions": ["Contact page is accessible"],
+      "steps": [
+        {"action": "navigate", "target": "https://foundationnorciliafanfan.org/contact"},
+        {"action": "fill", "target": "input[name='name']", "value": "Test"},
+        {"action": "fill", "target": "input[name='email']", "value": "test@test.com"},
+        {"action": "fill", "target": "textarea[name='message']", "value": "Hi"},
+        {"action": "click", "target": "button:has-text('Send Message')"}
+      ],
+      "expected_outcome": {
+        "type": "success",
+        "description": "Short message is accepted or minimum length error shown",
+        "assertions": [
+          {"type": "url_contains", "target": "/contact", "expected": "true"}
+        ]
+      },
+      "test_data": {
+        "description": "Minimal valid data",
+        "values": {
+          "name": "Test",
+          "email": "test@test.com",
+          "message": "Hi"
+        }
+      },
+      "coverage": ["AC-001-1"],
+      "priority": "low",
+      "risk": "Spam submissions with minimal content"
+    },
+    {
+      "id": "TS-001-09",
+      "type": "security",
+      "name": "Honeypot field prevents bot submission",
+      "description": "Verify that filling the honeypot field (website) prevents form submission",
+      "preconditions": ["Contact page is accessible", "Website field is a honeypot"],
+      "steps": [
+        {"action": "navigate", "target": "https://foundationnorciliafanfan.org/contact"},
+        {"action": "fill", "target": "input[name='name']", "value": "Bot Test"},
+        {"action": "fill", "target": "input[name='email']", "value": "bot@spam.com"},
+        {"action": "fill", "target": "textarea[name='message']", "value": "Spam message"},
+        {"action": "fill", "target": "input#contact-website", "value": "http://spam.com"},
+        {"action": "click", "target": "button:has-text('Send Message')"}
+      ],
+      "expected_outcome": {
+        "type": "error",
+        "description": "Form submission is silently rejected or shows error (honeypot triggered)",
+        "assertions": [
+          {"type": "element_hidden", "target": ":text('success'), :text('thank you')", "expected": "true"}
+        ]
+      },
+      "test_data": {
+        "description": "Bot submission with honeypot filled",
+        "values": {
+          "name": "Bot Test",
+          "email": "bot@spam.com",
+          "message": "Spam message",
+          "website": "http://spam.com"
+        }
+      },
+      "coverage": ["implicit-security"],
+      "priority": "medium",
+      "risk": "Spam submissions flood the foundation's inbox"
+    },
+    {
+      "id": "TS-001-10",
+      "type": "security",
+      "name": "XSS prevention in message field",
+      "description": "Verify that script injection in message field is handled safely",
+      "preconditions": ["Contact page is accessible"],
+      "steps": [
+        {"action": "navigate", "target": "https://foundationnorciliafanfan.org/contact"},
+        {"action": "fill", "target": "input[name='name']", "value": "XSS Test"},
+        {"action": "fill", "target": "input[name='email']", "value": "xss@test.com"},
+        {"action": "fill", "target": "textarea[name='message']", "value": "<script>alert('XSS')</script>"}
+      ],
+      "expected_outcome": {
+        "type": "success",
+        "description": "Script is escaped or sanitized, no alert executes",
+        "assertions": [
+          {"type": "no_alert", "target": "", "expected": "true"}
+        ]
+      },
+      "test_data": {
+        "description": "XSS attempt in message",
+        "values": {
+          "name": "XSS Test",
+          "email": "xss@test.com",
+          "message": "<script>alert('XSS')</script>"
+        }
+      },
+      "coverage": ["implicit-security"],
+      "priority": "high",
+      "risk": "XSS vulnerability could compromise site visitors"
+    }
+  ],
+  "coverage_matrix": {
+    "AC-001-1": ["TS-001-01", "TS-001-08"],
+    "AC-001-2": ["TS-001-02"],
+    "AC-001-3": ["TS-001-03"],
+    "AC-001-4": ["TS-001-04", "TS-001-05"],
+    "AC-001-5": ["TS-001-06", "TS-001-07"],
+    "implicit-security": ["TS-001-09", "TS-001-10"]
+  },
+  "gaps": [
+    "No explicit accessibility testing (screen reader, keyboard navigation)",
+    "No performance/load time requirements specified",
+    "Success confirmation behavior not fully specified (toast? redirect? inline message?)"
+  ],
+  "recommendations": [
+    "Add accessibility test for keyboard-only form completion",
+    "Clarify expected success confirmation UI for more precise assertions",
+    "Consider adding test for very long message (boundary test)",
+    "Add mobile viewport test for form usability"
+  ]
+}

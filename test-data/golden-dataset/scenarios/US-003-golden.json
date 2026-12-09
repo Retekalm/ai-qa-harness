@@ -1,0 +1,90 @@
+{
+  "story_id": "US-003",
+  "story_title": "Site Navigation",
+  "version": "1.0",
+  "verified_by": "Human QA Engineer",
+  "verified_date": "2026-12-08",
+  
+  "required_scenarios": [
+    {
+      "id": "golden-003-01",
+      "type": "positive",
+      "name_pattern": "nav.*link|header.*link|menu.*visible",
+      "must_cover": ["AC-003-1"],
+      "required_steps": ["check header"],
+      "required_assertions": ["nav links visible"]
+    },
+    {
+      "id": "golden-003-02",
+      "type": "positive",
+      "name_pattern": "navigate|click.*link|about|programs|contact",
+      "must_cover": ["AC-003-2"],
+      "required_steps": ["click nav link"],
+      "required_assertions": ["correct page loads"]
+    },
+    {
+      "id": "golden-003-03",
+      "type": "positive",
+      "name_pattern": "mobile|hamburger|responsive",
+      "must_cover": ["AC-003-3"],
+      "required_steps": ["set mobile viewport"],
+      "required_assertions": ["hamburger menu visible"]
+    },
+    {
+      "id": "golden-003-04",
+      "type": "positive",
+      "name_pattern": "logo|home|homepage",
+      "must_cover": ["AC-003-4"],
+      "required_steps": ["click logo"],
+      "required_assertions": ["returns to home"]
+    },
+    {
+      "id": "golden-003-05",
+      "type": "positive",
+      "name_pattern": "donate|donation",
+      "must_cover": ["AC-003-5"],
+      "required_steps": ["find donate link"],
+      "required_assertions": ["donate accessible"]
+    }
+  ],
+  
+  "expected_scenarios": [
+    {
+      "id": "golden-003-06",
+      "type": "positive",
+      "name_pattern": "menu.*open|mobile.*open|expand",
+      "rationale": "Mobile menu should actually open"
+    },
+    {
+      "id": "golden-003-07",
+      "type": "accessibility",
+      "name_pattern": "skip|content|accessibility",
+      "rationale": "Skip to content link for a11y"
+    }
+  ],
+  
+  "optional_scenarios": [
+    {
+      "id": "golden-003-08",
+      "type": "positive",
+      "name_pattern": "active.*page|current.*page"
+    }
+  ],
+  
+  "coverage_requirements": {
+    "AC-003-1": {"min_scenarios": 1, "types": ["positive"]},
+    "AC-003-2": {"min_scenarios": 1, "types": ["positive"]},
+    "AC-003-3": {"min_scenarios": 1, "types": ["positive"]},
+    "AC-003-4": {"min_scenarios": 1, "types": ["positive"]},
+    "AC-003-5": {"min_scenarios": 1, "types": ["positive"]}
+  },
+  
+  "scoring": {
+    "coverage_weight": 0.5,
+    "completeness_weight": 0.4,
+    "bonus_weight": 0.1,
+    "passing_threshold": 70,
+    "good_threshold": 85,
+    "excellent_threshold": 95
+  }
+}

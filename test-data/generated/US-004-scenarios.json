@@ -1,0 +1,118 @@
+{
+  "story_id": "US-004",
+  "story_title": "Donation Flow",
+  "target_url": "https://foundationnorciliafanfan.org/donate",
+  "scenarios": [
+    {
+      "id": "TS-004-01",
+      "type": "positive",
+      "name": "Donation type toggle visible",
+      "description": "Verify One-Time and Monthly toggles are present",
+      "coverage": ["AC-004-1"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-004-02",
+      "type": "positive",
+      "name": "Toggle to monthly donation",
+      "description": "Verify user can switch to monthly giving",
+      "coverage": ["AC-004-1"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-004-03",
+      "type": "positive",
+      "name": "Preset amounts visible",
+      "description": "Verify $25, $50, $100, $250, $500, $1000 buttons exist",
+      "coverage": ["AC-004-2"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-004-04",
+      "type": "positive",
+      "name": "Select preset amount",
+      "description": "Verify clicking a preset amount selects it",
+      "coverage": ["AC-004-2"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-004-05",
+      "type": "positive",
+      "name": "Change amount selection",
+      "description": "Verify selecting different amount deselects previous",
+      "coverage": ["AC-004-2"],
+      "priority": "medium"
+    },
+    {
+      "id": "TS-004-06",
+      "type": "positive",
+      "name": "Custom amount input works",
+      "description": "Verify custom amount field accepts numeric input",
+      "coverage": ["AC-004-3"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-004-07",
+      "type": "positive",
+      "name": "Custom amount clears preset selection",
+      "description": "Verify entering custom amount clears preset buttons",
+      "coverage": ["AC-004-3"],
+      "priority": "medium"
+    },
+    {
+      "id": "TS-004-08",
+      "type": "boundary",
+      "name": "Custom amount zero",
+      "description": "Verify handling of $0 amount",
+      "coverage": ["AC-004-3"],
+      "priority": "low"
+    },
+    {
+      "id": "TS-004-09",
+      "type": "boundary",
+      "name": "Custom amount large value",
+      "description": "Verify large donation amounts accepted",
+      "coverage": ["AC-004-3"],
+      "priority": "low"
+    },
+    {
+      "id": "TS-004-10",
+      "type": "positive",
+      "name": "Coming soon message displayed",
+      "description": "Verify payment not yet live messaging",
+      "coverage": ["AC-004-5"],
+      "priority": "low"
+    },
+    {
+      "id": "TS-004-11",
+      "type": "positive",
+      "name": "Honor gift checkbox exists",
+      "description": "Verify 'Make this gift in honor or memory of someone' checkbox is present",
+      "coverage": ["AC-004-4"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-004-12",
+      "type": "positive",
+      "name": "Honor gift checkbox reveals fields",
+      "description": "Verify checking honor gift shows honoree information fields",
+      "coverage": ["AC-004-4"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-004-13",
+      "type": "positive",
+      "name": "Honor gift fields hide when unchecked",
+      "description": "Verify unchecking honor gift hides the additional fields",
+      "coverage": ["AC-004-4"],
+      "priority": "medium"
+    }
+  ],
+  "coverage_matrix": {
+    "AC-004-1": ["TS-004-01", "TS-004-02"],
+    "AC-004-2": ["TS-004-03", "TS-004-04", "TS-004-05"],
+    "AC-004-3": ["TS-004-06", "TS-004-07", "TS-004-08", "TS-004-09"],
+    "AC-004-4": ["TS-004-11", "TS-004-12", "TS-004-13"],
+    "AC-004-5": ["TS-004-10"]
+  }
+}

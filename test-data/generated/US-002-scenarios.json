@@ -1,0 +1,102 @@
+{
+  "story_id": "US-002",
+  "story_title": "Volunteer Application Form",
+  "target_url": "https://foundationnorciliafanfan.org/get-involved",
+  "scenarios": [
+    {
+      "id": "TS-002-01",
+      "type": "positive",
+      "name": "Form fields fillable with valid data",
+      "description": "Verify all form fields can be filled with valid volunteer information",
+      "coverage": ["AC-002-1"],
+      "priority": "critical"
+    },
+    {
+      "id": "TS-002-02",
+      "type": "positive", 
+      "name": "Interest checkboxes present and countable",
+      "description": "Verify multiple interest area checkboxes exist on the form",
+      "coverage": ["AC-002-2"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-002-03",
+      "type": "positive",
+      "name": "Select multiple interest areas",
+      "description": "Verify user can select multiple interest checkboxes",
+      "coverage": ["AC-002-2"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-002-04",
+      "type": "positive",
+      "name": "Location accepts city state format",
+      "description": "Verify location field accepts City, State format",
+      "coverage": ["AC-002-4"],
+      "priority": "medium"
+    },
+    {
+      "id": "TS-002-05",
+      "type": "positive",
+      "name": "Location accepts city country format",
+      "description": "Verify location field accepts City, Country format",
+      "coverage": ["AC-002-4"],
+      "priority": "medium"
+    },
+    {
+      "id": "TS-002-06",
+      "type": "positive",
+      "name": "Availability accepts multiline text",
+      "description": "Verify availability textarea accepts multiple lines",
+      "coverage": ["AC-002-5"],
+      "priority": "medium"
+    },
+    {
+      "id": "TS-002-07",
+      "type": "negative",
+      "name": "Validation on empty submit",
+      "description": "Verify form shows validation errors when submitted empty",
+      "coverage": ["AC-002-3"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-002-08",
+      "type": "negative",
+      "name": "Invalid email format rejected",
+      "description": "Verify invalid email format triggers validation",
+      "coverage": ["AC-002-3"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-002-09",
+      "type": "security",
+      "name": "Honeypot field exists for spam prevention",
+      "description": "Verify hidden honeypot field is present",
+      "coverage": ["implicit-security"],
+      "priority": "medium"
+    },
+    {
+      "id": "TS-002-10",
+      "type": "accessibility",
+      "name": "Form has proper labels",
+      "description": "Verify form inputs have associated labels",
+      "coverage": ["implicit-accessibility"],
+      "priority": "medium"
+    },
+    {
+      "id": "TS-002-11",
+      "type": "accessibility",
+      "name": "Checkboxes have accessible labels",
+      "description": "Verify checkboxes have proper labeling for screen readers",
+      "coverage": ["implicit-accessibility"],
+      "priority": "low"
+    }
+  ],
+  "coverage_matrix": {
+    "AC-002-1": ["TS-002-01"],
+    "AC-002-2": ["TS-002-02", "TS-002-03"],
+    "AC-002-3": ["TS-002-07", "TS-002-08"],
+    "AC-002-4": ["TS-002-04", "TS-002-05"],
+    "AC-002-5": ["TS-002-06"]
+  }
+}

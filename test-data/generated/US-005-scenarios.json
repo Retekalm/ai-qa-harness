@@ -1,0 +1,78 @@
+{
+  "story_id": "US-005",
+  "story_title": "Newsletter Subscription",
+  "target_url": "https://foundationnorciliafanfan.org",
+  "scenarios": [
+    {
+      "id": "TS-005-01",
+      "type": "positive",
+      "name": "Newsletter form visible in footer",
+      "description": "Verify email input and subscribe button in footer",
+      "coverage": ["AC-005-1"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-005-02",
+      "type": "positive",
+      "name": "Enter valid email address",
+      "description": "Verify email field accepts valid format",
+      "coverage": ["AC-005-2"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-005-03",
+      "type": "positive",
+      "name": "Newsletter on About page",
+      "description": "Verify newsletter form appears on About page footer",
+      "coverage": ["AC-005-5"],
+      "priority": "medium"
+    },
+    {
+      "id": "TS-005-04",
+      "type": "positive",
+      "name": "Newsletter on Contact page",
+      "description": "Verify newsletter form appears on Contact page footer",
+      "coverage": ["AC-005-5"],
+      "priority": "medium"
+    },
+    {
+      "id": "TS-005-05",
+      "type": "negative",
+      "name": "Empty email validation",
+      "description": "Verify empty email shows validation error",
+      "coverage": ["AC-005-4"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-005-06",
+      "type": "negative",
+      "name": "Invalid email validation",
+      "description": "Verify malformed email is rejected",
+      "coverage": ["AC-005-3"],
+      "priority": "high"
+    },
+    {
+      "id": "TS-005-07",
+      "type": "negative",
+      "name": "Email without domain rejected",
+      "description": "Verify 'user@' format is invalid",
+      "coverage": ["AC-005-3"],
+      "priority": "medium"
+    },
+    {
+      "id": "TS-005-08",
+      "type": "edge",
+      "name": "Email with plus sign accepted",
+      "description": "Verify 'user+tag@example.com' is valid",
+      "coverage": ["AC-005-2"],
+      "priority": "low"
+    }
+  ],
+  "coverage_matrix": {
+    "AC-005-1": ["TS-005-01"],
+    "AC-005-2": ["TS-005-02", "TS-005-08"],
+    "AC-005-3": ["TS-005-06", "TS-005-07"],
+    "AC-005-4": ["TS-005-05"],
+    "AC-005-5": ["TS-005-03", "TS-005-04"]
+  }
+}
