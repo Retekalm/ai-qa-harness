@@ -1,0 +1,96 @@
+{
+  "story_id": "US-002",
+  "story_title": "Volunteer Application Form",
+  "version": "1.0",
+  "verified_by": "Human QA Engineer",
+  "verified_date": "2026-12-08",
+  
+  "required_scenarios": [
+    {
+      "id": "golden-002-01",
+      "type": "positive",
+      "name_pattern": "fill|form.*field|submit|application",
+      "must_cover": ["AC-002-1"],
+      "required_steps": ["fill form fields"],
+      "required_assertions": ["fields accept values"]
+    },
+    {
+      "id": "golden-002-02",
+      "type": "positive",
+      "name_pattern": "checkbox|interest|select.*multiple",
+      "must_cover": ["AC-002-2"],
+      "required_steps": ["interact with checkboxes"],
+      "required_assertions": ["checkboxes selectable"]
+    },
+    {
+      "id": "golden-002-03",
+      "type": "negative",
+      "name_pattern": "validation|empty|required",
+      "must_cover": ["AC-002-3"],
+      "required_steps": ["submit empty form"],
+      "required_assertions": ["validation error"]
+    },
+    {
+      "id": "golden-002-04",
+      "type": "positive",
+      "name_pattern": "location|city|state|country",
+      "must_cover": ["AC-002-4"],
+      "required_steps": ["fill location"],
+      "required_assertions": ["location accepted"]
+    },
+    {
+      "id": "golden-002-05",
+      "type": "positive",
+      "name_pattern": "availability|multiline|textarea",
+      "must_cover": ["AC-002-5"],
+      "required_steps": ["fill textarea"],
+      "required_assertions": ["multiline text accepted"]
+    }
+  ],
+  
+  "expected_scenarios": [
+    {
+      "id": "golden-002-06",
+      "type": "negative",
+      "name_pattern": "invalid.*email|email.*invalid",
+      "rationale": "Email validation is essential"
+    },
+    {
+      "id": "golden-002-07",
+      "type": "security",
+      "name_pattern": "honeypot|spam",
+      "rationale": "Spam prevention needed"
+    },
+    {
+      "id": "golden-002-08",
+      "type": "accessibility",
+      "name_pattern": "label|accessibility",
+      "rationale": "WCAG compliance"
+    }
+  ],
+  
+  "optional_scenarios": [
+    {
+      "id": "golden-002-09",
+      "type": "accessibility",
+      "name_pattern": "checkbox.*label"
+    }
+  ],
+  
+  "coverage_requirements": {
+    "AC-002-1": {"min_scenarios": 1, "types": ["positive"]},
+    "AC-002-2": {"min_scenarios": 1, "types": ["positive"]},
+    "AC-002-3": {"min_scenarios": 1, "types": ["negative"]},
+    "AC-002-4": {"min_scenarios": 1, "types": ["positive"]},
+    "AC-002-5": {"min_scenarios": 1, "types": ["positive"]}
+  },
+  
+  "scoring": {
+    "coverage_weight": 0.5,
+    "completeness_weight": 0.4,
+    "bonus_weight": 0.1,
+    "passing_threshold": 70,
+    "good_threshold": 85,
+    "excellent_threshold": 95
+  }
+}

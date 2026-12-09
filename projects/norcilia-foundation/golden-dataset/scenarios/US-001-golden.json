@@ -1,0 +1,107 @@
+{
+  "story_id": "US-001",
+  "story_title": "Contact Form Submission",
+  "version": "1.0",
+  "verified_by": "Human QA Engineer",
+  "verified_date": "2026-12-08",
+  
+  "required_scenarios": [
+    {
+      "id": "golden-001-01",
+      "type": "positive",
+      "name_pattern": "valid|successful|submit.*form",
+      "must_cover": ["AC-001-1"],
+      "required_steps": ["navigate", "fill name", "fill email", "fill message", "click submit"],
+      "required_assertions": ["success indicator OR form reset OR thank you message"]
+    },
+    {
+      "id": "golden-001-02", 
+      "type": "negative",
+      "name_pattern": "empty|required|validation.*empty",
+      "must_cover": ["AC-001-2"],
+      "required_steps": ["navigate", "click submit without filling"],
+      "required_assertions": ["remain on page", "validation error visible"]
+    },
+    {
+      "id": "golden-001-03",
+      "type": "negative", 
+      "name_pattern": "invalid.*email|email.*invalid|email.*format",
+      "must_cover": ["AC-001-3"],
+      "required_steps": ["fill invalid email", "submit"],
+      "required_assertions": ["email validation error"]
+    },
+    {
+      "id": "golden-001-04",
+      "type": "positive",
+      "name_pattern": "dropdown|subject|select",
+      "must_cover": ["AC-001-4"],
+      "required_steps": ["click dropdown"],
+      "required_assertions": ["options visible"]
+    },
+    {
+      "id": "golden-001-05",
+      "type": "positive",
+      "name_pattern": "phone|format|number",
+      "must_cover": ["AC-001-5"],
+      "required_steps": ["fill phone"],
+      "required_assertions": ["value accepted"]
+    }
+  ],
+  
+  "expected_scenarios": [
+    {
+      "id": "golden-001-06",
+      "type": "security",
+      "name_pattern": "honeypot|spam|bot",
+      "rationale": "Contact forms need spam prevention"
+    },
+    {
+      "id": "golden-001-07",
+      "type": "security",
+      "name_pattern": "xss|script|injection|sanitiz",
+      "rationale": "Input fields need XSS protection"
+    },
+    {
+      "id": "golden-001-08",
+      "type": "boundary",
+      "name_pattern": "minimum|short|length",
+      "rationale": "Boundary testing for message field"
+    },
+    {
+      "id": "golden-001-09",
+      "type": "accessibility",
+      "name_pattern": "label|accessibility|a11y",
+      "rationale": "WCAG compliance"
+    }
+  ],
+  
+  "optional_scenarios": [
+    {
+      "id": "golden-001-10",
+      "type": "edge",
+      "name_pattern": "plus.*sign|\\+|special.*email"
+    },
+    {
+      "id": "golden-001-11",
+      "type": "accessibility",
+      "name_pattern": "keyboard|tab|navigation"
+    }
+  ],
+  
+  "coverage_requirements": {
+    "AC-001-1": {"min_scenarios": 1, "types": ["positive"]},
+    "AC-001-2": {"min_scenarios": 1, "types": ["negative"]},
+    "AC-001-3": {"min_scenarios": 1, "types": ["negative"]},
+    "AC-001-4": {"min_scenarios": 1, "types": ["positive"]},
+    "AC-001-5": {"min_scenarios": 1, "types": ["positive"]}
+  },
+  
+  "scoring": {
+    "coverage_weight": 0.5,
+    "completeness_weight": 0.4,
+    "bonus_weight": 0.1,
+    "passing_threshold": 70,
+    "good_threshold": 85,
+    "excellent_threshold": 95
+  }
+}

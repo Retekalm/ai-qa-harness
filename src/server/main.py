@@ -13,6 +13,7 @@ from datetime import datetime
 
 from .config import get_config, Config
 from .routes import stories, scenarios, evaluation, execution, history, insights, failures, reviews, projects
+from .middleware import ProjectContextMiddleware
 
 
 # Initialize config
@@ -33,6 +34,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Project context middleware (extracts X-Project-ID header)
+app.add_middleware(ProjectContextMiddleware)
 
 
 # =============================================================================

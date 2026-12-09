@@ -202,10 +202,9 @@ def create_project(
         (project_dir / "tests").mkdir()
         (project_dir / "data").mkdir()
         
-        # Write project.yaml
-        import yaml
-        with open(project_dir / "project.yaml", "w") as f:
-            yaml.dump(asdict(config), f, default_flow_style=False)
+        # Write project.json config
+        with open(project_dir / "project.json", "w") as f:
+            json.dump(asdict(config), f, indent=2)
         
     except FileExistsError:
         return {"error": f"Project directory already exists: {slug}"}
@@ -451,57 +450,217 @@ def get_project_target_url(slug: str = None, environment: str = "default") -> Op
 
 # ============ Migration Helpers ============
 
-def migrate_legacy_to_project(project_slug: str = "norcilia-foundation") -> Dict:
+def _add_project_id_columns():
+    """Add project_id columns to existing tables if not present."""
+    import sqlite3
+    
+    with db_service.get_connection() as conn:
+        cursor = conn.cursor()
+        
+        # Tables to update
+        tables = ["executions", "test_results", "failure_analyses", "scenario_reviews"]
+        
+        for table in tables:
+            try:
+                cursor.execute(f"ALTER TABLE {table} ADD COLUMN project_id TEXT DEFAULT 'legacy'")
+            except sqlite3.OperationalError:
+                pass  # Column already exists
+        
+        conn.commit()
+    
+    return True
+
+
+def _update_legacy_rows(project_slug: str):
+    """Update existing database rows with project_id."""
+    with db_service.get_connection() as conn:
+        cursor = conn.cursor()
+        
+        counts = {}
+        
+        # Update executions
+        cursor.execute("UPDATE executions SET project_id = ? WHERE project_id = 'legacy' OR project_id IS NULL", (project_slug,))
+        counts["executions"] = cursor.rowcount
+        
+        # Update test_results
+        cursor.execute("UPDATE test_results SET project_id = ? WHERE project_id = 'legacy' OR project_id IS NULL", (project_slug,))
+        counts["test_results"] = cursor.rowcount
+        
+        # Update failure_analyses
+        cursor.execute("UPDATE failure_analyses SET project_id = ? WHERE project_id = 'legacy' OR project_id IS NULL", (project_slug,))
+        counts["failure_analyses"] = cursor.rowcount
+        
+        # Update scenario_reviews
+        cursor.execute("UPDATE scenario_reviews SET project_id = ? WHERE project_id = 'legacy' OR project_id IS NULL", (project_slug,))
+        counts["scenario_reviews"] = cursor.rowcount
+        
+        conn.commit()
+    
+    return counts
+
+
+def migrate_legacy_to_project(project_slug: str = "norcilia-foundation", use_git_mv: bool = True) -> Dict:
     """
     Migrate existing legacy data to a new project structure.
     
-    This copies:
+    Phase A: Database schema migration
+    - Add project_id columns to all tables
+    - Update existing rows with project_slug
+    
+    Phase B: File migration (git mv or copy)
     - test-data/user-stories/*.md -> projects/{slug}/stories/
     - test-data/generated/*.json -> projects/{slug}/scenarios/
     - tests/generated/*.py -> projects/{slug}/tests/
+    - test-data/golden-dataset/ -> projects/{slug}/golden-dataset/
+    
+    Phase C: Activation
+    - Create project record
+    - Set as active project
     """
+    import subprocess
+    
     project_root = Path(os.environ.get("PROJECT_ROOT", Path(__file__).parent.parent.parent.parent))
     
-    # First create the project
-    result = create_project(
+    result = {
+        "phase_a": {"status": "pending"},
+        "phase_b": {"status": "pending"},
+        "phase_c": {"status": "pending"}
+    }
+    
+    # ========== Phase A: Database Schema Migration ==========
+    print("[1/3] Database schema migration...")
+    
+    try:
+        _add_project_id_columns()
+        db_counts = _update_legacy_rows(project_slug)
+        result["phase_a"] = {
+            "status": "complete",
+            "rows_updated": db_counts
+        }
+        print(f"  ✓ Added project_id columns")
+        for table, count in db_counts.items():
+            print(f"  ✓ {table}: {count} rows updated")
+    except Exception as e:
+        result["phase_a"] = {"status": "error", "error": str(e)}
+        return result
+    
+    # ========== Phase B: File Migration ==========
+    print("\n[2/3] File migration...")
+    
+    # Create project directory structure first
+    project_dir = get_project_dir(project_slug)
+    project_dir.mkdir(parents=True, exist_ok=True)
+    (project_dir / "stories").mkdir(exist_ok=True)
+    (project_dir / "scenarios").mkdir(exist_ok=True)
+    (project_dir / "tests").mkdir(exist_ok=True)
+    (project_dir / "data").mkdir(exist_ok=True)
+    (project_dir / "golden-dataset").mkdir(exist_ok=True)
+    
+    moved = {"stories": 0, "scenarios": 0, "tests": 0, "golden": 0}
+    
+    # Define source -> dest mappings
+    migrations = [
+        ("test-data/user-stories", "stories", "*.md"),
+        ("test-data/generated", "scenarios", "*.json"),
+        ("tests/generated", "tests", "*.py"),
+    ]
+    
+    for src_rel, dest_name, pattern in migrations:
+        src_dir = project_root / src_rel
+        dest_dir = project_dir / dest_name
+        
+        if not src_dir.exists():
+            continue
+        
+        for f in src_dir.glob(pattern):
+            dest_file = dest_dir / f.name
+            
+            if use_git_mv:
+                # Use git mv to preserve history
+                try:
+                    subprocess.run(
+                        ["git", "mv", str(f), str(dest_file)],
+                        cwd=project_root,
+                        capture_output=True,
+                        check=True
+                    )
+                    moved[dest_name] += 1
+                except subprocess.CalledProcessError:
+                    # If git mv fails (maybe not tracked), fall back to copy
+                    shutil.copy(f, dest_file)
+                    moved[dest_name] += 1
+            else:
+                shutil.copy(f, dest_file)
+                moved[dest_name] += 1
+        
+        print(f"  ✓ {dest_name}: {moved[dest_name]} files")
+    
+    # Copy golden dataset (directory copy, not git mv for now)
+    golden_src = project_root / "test-data" / "golden-dataset"
+    if golden_src.exists():
+        golden_dest = project_dir / "golden-dataset"
+        if golden_dest.exists():
+            shutil.rmtree(golden_dest)
+        shutil.copytree(golden_src, golden_dest)
+        moved["golden"] = sum(1 for _ in golden_dest.rglob("*") if _.is_file())
+        print(f"  ✓ golden-dataset: {moved['golden']} files")
+    
+    result["phase_b"] = {
+        "status": "complete",
+        "files_moved": moved
+    }
+    
+    # ========== Phase C: Activation ==========
+    print("\n[3/3] Activation...")
+    
+    # Create project config
+    config = ProjectConfig(
         name="Norcilia Foundation",
-        target_url="https://foundationnorciliafanfan.org",
         slug=project_slug,
+        target_url="https://foundationnorciliafanfan.org",
         description="Charity foundation website - migrated from legacy structure"
     )
     
-    if "error" in result:
-        return result
+    # Write project.json
+    with open(project_dir / "project.json", "w") as f:
+        json.dump(asdict(config), f, indent=2)
     
-    project_dir = get_project_dir(project_slug)
-    copied = {"stories": 0, "scenarios": 0, "tests": 0}
+    # Insert into database
+    _init_global_db()
+    import sqlite3
+    conn = sqlite3.connect(str(get_global_db_path()))
+    cursor = conn.cursor()
     
-    # Copy stories
-    legacy_stories = project_root / "test-data" / "user-stories"
-    if legacy_stories.exists():
-        for f in legacy_stories.glob("*.md"):
-            shutil.copy(f, project_dir / "stories" / f.name)
-            copied["stories"] += 1
+    project_id = str(uuid.uuid4())[:8]
     
-    # Copy scenarios
-    legacy_scenarios = project_root / "test-data" / "generated"
-    if legacy_scenarios.exists():
-        for f in legacy_scenarios.glob("*.json"):
-            shutil.copy(f, project_dir / "scenarios" / f.name)
-            copied["scenarios"] += 1
+    try:
+        cursor.execute("""
+            INSERT INTO projects (id, slug, name, target_url, target_type, description, config, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            project_id, project_slug, config.name, config.target_url,
+            config.target_type, config.description,
+            json.dumps(asdict(config)), datetime.utcnow().isoformat()
+        ))
+        conn.commit()
+    except sqlite3.IntegrityError:
+        # Project already exists in DB - that's fine
+        pass
     
-    # Copy tests
-    legacy_tests = project_root / "tests" / "generated"
-    if legacy_tests.exists():
-        for f in legacy_tests.glob("*.py"):
-            shutil.copy(f, project_dir / "tests" / f.name)
-            copied["tests"] += 1
+    conn.close()
     
     # Set as active
     set_active_project(project_slug)
     
-    return {
-        "project": result,
-        "migrated": copied,
-        "message": f"Migrated {sum(copied.values())} files to {project_slug}"
+    result["phase_c"] = {
+        "status": "complete",
+        "project_id": project_id,
+        "active": True
     }
+    print(f"  ✓ Project created: {project_slug}")
+    print(f"  ✓ Set as active project")
+    
+    result["success"] = True
+    result["message"] = f"Migration complete! {sum(moved.values())} files migrated to {project_slug}"
+    
+    return result

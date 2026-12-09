@@ -1,0 +1,671 @@
+{
+  "US-001": {
+    "story_id": "US-001",
+    "timestamp": "2026-12-08T12:28:11.059436",
+    "coverage_score": 100.0,
+    "completeness_score": 100.0,
+    "bonus_score": 0.0,
+    "total_score": 90.0,
+    "passing_threshold": 70,
+    "passed": true,
+    "grade": "good",
+    "coverage_results": [
+      {
+        "ac_id": "AC-001-1",
+        "required_scenarios": 1,
+        "actual_scenarios": 1,
+        "covered": true,
+        "scenario_ids": [
+          "TS-001-01"
+        ]
+      },
+      {
+        "ac_id": "AC-001-2",
+        "required_scenarios": 1,
+        "actual_scenarios": 1,
+        "covered": true,
+        "scenario_ids": [
+          "TS-001-02"
+        ]
+      },
+      {
+        "ac_id": "AC-001-3",
+        "required_scenarios": 1,
+        "actual_scenarios": 1,
+        "covered": true,
+        "scenario_ids": [
+          "TS-001-03"
+        ]
+      },
+      {
+        "ac_id": "AC-001-4",
+        "required_scenarios": 1,
+        "actual_scenarios": 2,
+        "covered": true,
+        "scenario_ids": [
+          "TS-001-04",
+          "TS-001-05"
+        ]
+      },
+      {
+        "ac_id": "AC-001-5",
+        "required_scenarios": 1,
+        "actual_scenarios": 2,
+        "covered": true,
+        "scenario_ids": [
+          "TS-001-06",
+          "TS-001-07"
+        ]
+      }
+    ],
+    "required_matches": [
+      {
+        "golden_id": "golden-001-01",
+        "generated_id": "TS-001-01",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'successful contact form submission with all fields' matches pattern 'valid|successful|submit.*form'"
+      },
+      {
+        "golden_id": "golden-001-02",
+        "generated_id": "TS-001-02",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'form validation - submit with empty required fields' matches pattern 'empty|required|validation.*empty'"
+      },
+      {
+        "golden_id": "golden-001-03",
+        "generated_id": "TS-001-03",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'form validation - invalid email format' matches pattern 'invalid.*email|email.*invalid|email.*format'"
+      },
+      {
+        "golden_id": "golden-001-04",
+        "generated_id": "TS-001-04",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'subject dropdown displays all options' matches pattern 'dropdown|subject|select'"
+      },
+      {
+        "golden_id": "golden-001-05",
+        "generated_id": "TS-001-06",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'phone field accepts formatted number' matches pattern 'phone|format|number'"
+      }
+    ],
+    "expected_matches": [
+      {
+        "golden_id": "golden-001-06",
+        "generated_id": "TS-001-09",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'honeypot field prevents bot submission' matches pattern 'honeypot|spam|bot'"
+      },
+      {
+        "golden_id": "golden-001-07",
+        "generated_id": "TS-001-10",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'xss prevention in message field' matches pattern 'xss|script|injection|sanitiz'"
+      },
+      {
+        "golden_id": "golden-001-08",
+        "generated_id": "TS-001-08",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'message field accepts minimum content' matches pattern 'minimum|short|length'"
+      }
+    ],
+    "optional_matches": [],
+    "total_generated": 10,
+    "required_found": 5,
+    "required_total": 5,
+    "expected_found": 3,
+    "expected_total": 4,
+    "optional_found": 0,
+    "optional_total": 2,
+    "missing_coverage": [],
+    "recommendations": [
+      "Consider adding more expected scenario types (found 3/4)"
+    ]
+  },
+  "US-002": {
+    "story_id": "US-002",
+    "timestamp": "2026-12-08T12:28:11.060054",
+    "coverage_score": 100.0,
+    "completeness_score": 100.0,
+    "bonus_score": 20.0,
+    "total_score": 92.0,
+    "passing_threshold": 70,
+    "passed": true,
+    "grade": "good",
+    "coverage_results": [
+      {
+        "ac_id": "AC-002-1",
+        "required_scenarios": 1,
+        "actual_scenarios": 1,
+        "covered": true,
+        "scenario_ids": [
+          "TS-002-01"
+        ]
+      },
+      {
+        "ac_id": "AC-002-2",
+        "required_scenarios": 1,
+        "actual_scenarios": 2,
+        "covered": true,
+        "scenario_ids": [
+          "TS-002-02",
+          "TS-002-03"
+        ]
+      },
+      {
+        "ac_id": "AC-002-3",
+        "required_scenarios": 1,
+        "actual_scenarios": 2,
+        "covered": true,
+        "scenario_ids": [
+          "TS-002-07",
+          "TS-002-08"
+        ]
+      },
+      {
+        "ac_id": "AC-002-4",
+        "required_scenarios": 1,
+        "actual_scenarios": 2,
+        "covered": true,
+        "scenario_ids": [
+          "TS-002-04",
+          "TS-002-05"
+        ]
+      },
+      {
+        "ac_id": "AC-002-5",
+        "required_scenarios": 1,
+        "actual_scenarios": 1,
+        "covered": true,
+        "scenario_ids": [
+          "TS-002-06"
+        ]
+      }
+    ],
+    "required_matches": [
+      {
+        "golden_id": "golden-002-01",
+        "generated_id": "TS-002-01",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'form fields fillable with valid data' matches pattern 'fill|form.*field|submit|application'"
+      },
+      {
+        "golden_id": "golden-002-02",
+        "generated_id": "TS-002-02",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'interest checkboxes present and countable' matches pattern 'checkbox|interest|select.*multiple'"
+      },
+      {
+        "golden_id": "golden-002-03",
+        "generated_id": "TS-002-07",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'validation on empty submit' matches pattern 'validation|empty|required'"
+      },
+      {
+        "golden_id": "golden-002-04",
+        "generated_id": "TS-002-04",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'location accepts city state format' matches pattern 'location|city|state|country'"
+      },
+      {
+        "golden_id": "golden-002-05",
+        "generated_id": "TS-002-06",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'availability accepts multiline text' matches pattern 'availability|multiline|textarea'"
+      }
+    ],
+    "expected_matches": [
+      {
+        "golden_id": "golden-002-06",
+        "generated_id": "TS-002-08",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'invalid email format rejected' matches pattern 'invalid.*email|email.*invalid'"
+      },
+      {
+        "golden_id": "golden-002-07",
+        "generated_id": "TS-002-09",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'honeypot field exists for spam prevention' matches pattern 'honeypot|spam'"
+      },
+      {
+        "golden_id": "golden-002-08",
+        "generated_id": "TS-002-10",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'form has proper labels' matches pattern 'label|accessibility'"
+      }
+    ],
+    "optional_matches": [
+      {
+        "golden_id": "golden-002-09",
+        "generated_id": "TS-002-11",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'checkboxes have accessible labels' matches pattern 'checkbox.*label'"
+      }
+    ],
+    "total_generated": 11,
+    "required_found": 5,
+    "required_total": 5,
+    "expected_found": 3,
+    "expected_total": 3,
+    "optional_found": 1,
+    "optional_total": 1,
+    "missing_coverage": [],
+    "recommendations": []
+  },
+  "US-003": {
+    "story_id": "US-003",
+    "timestamp": "2026-12-08T12:28:11.060618",
+    "coverage_score": 100.0,
+    "completeness_score": 100.0,
+    "bonus_score": 0.0,
+    "total_score": 90.0,
+    "passing_threshold": 70,
+    "passed": true,
+    "grade": "good",
+    "coverage_results": [
+      {
+        "ac_id": "AC-003-1",
+        "required_scenarios": 1,
+        "actual_scenarios": 2,
+        "covered": true,
+        "scenario_ids": [
+          "TS-003-01",
+          "TS-003-02"
+        ]
+      },
+      {
+        "ac_id": "AC-003-2",
+        "required_scenarios": 1,
+        "actual_scenarios": 5,
+        "covered": true,
+        "scenario_ids": [
+          "TS-003-03",
+          "TS-003-04",
+          "TS-003-05",
+          "TS-003-06",
+          "TS-003-07"
+        ]
+      },
+      {
+        "ac_id": "AC-003-3",
+        "required_scenarios": 1,
+        "actual_scenarios": 2,
+        "covered": true,
+        "scenario_ids": [
+          "TS-003-09",
+          "TS-003-10"
+        ]
+      },
+      {
+        "ac_id": "AC-003-4",
+        "required_scenarios": 1,
+        "actual_scenarios": 1,
+        "covered": true,
+        "scenario_ids": [
+          "TS-003-08"
+        ]
+      },
+      {
+        "ac_id": "AC-003-5",
+        "required_scenarios": 1,
+        "actual_scenarios": 2,
+        "covered": true,
+        "scenario_ids": [
+          "TS-003-02",
+          "TS-003-07"
+        ]
+      }
+    ],
+    "required_matches": [
+      {
+        "golden_id": "golden-003-01",
+        "generated_id": "TS-003-01",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'header nav links visible on desktop' matches pattern 'nav.*link|header.*link|menu.*visible'"
+      },
+      {
+        "golden_id": "golden-003-02",
+        "generated_id": "TS-003-03",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'navigate to about page' matches pattern 'navigate|click.*link|about|programs|contact'"
+      },
+      {
+        "golden_id": "golden-003-03",
+        "generated_id": "TS-003-09",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'mobile hamburger menu appears' matches pattern 'mobile|hamburger|responsive'"
+      },
+      {
+        "golden_id": "golden-003-04",
+        "generated_id": "TS-003-08",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'logo links to homepage' matches pattern 'logo|home|homepage'"
+      },
+      {
+        "golden_id": "golden-003-05",
+        "generated_id": "TS-003-02",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'donate button visible in header' matches pattern 'donate|donation'"
+      }
+    ],
+    "expected_matches": [
+      {
+        "golden_id": "golden-003-06",
+        "generated_id": "TS-003-10",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'mobile menu opens when clicked' matches pattern 'menu.*open|mobile.*open|expand'"
+      },
+      {
+        "golden_id": "golden-003-07",
+        "generated_id": "TS-003-11",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'skip to content link exists' matches pattern 'skip|content|accessibility'"
+      }
+    ],
+    "optional_matches": [],
+    "total_generated": 11,
+    "required_found": 5,
+    "required_total": 5,
+    "expected_found": 2,
+    "expected_total": 2,
+    "optional_found": 0,
+    "optional_total": 1,
+    "missing_coverage": [],
+    "recommendations": []
+  },
+  "US-004": {
+    "story_id": "US-004",
+    "timestamp": "2026-12-08T12:28:11.061083",
+    "coverage_score": 100.0,
+    "completeness_score": 100.0,
+    "bonus_score": 20.0,
+    "total_score": 92.0,
+    "passing_threshold": 70,
+    "passed": true,
+    "grade": "good",
+    "coverage_results": [
+      {
+        "ac_id": "AC-004-1",
+        "required_scenarios": 1,
+        "actual_scenarios": 2,
+        "covered": true,
+        "scenario_ids": [
+          "TS-004-01",
+          "TS-004-02"
+        ]
+      },
+      {
+        "ac_id": "AC-004-2",
+        "required_scenarios": 1,
+        "actual_scenarios": 3,
+        "covered": true,
+        "scenario_ids": [
+          "TS-004-03",
+          "TS-004-04",
+          "TS-004-05"
+        ]
+      },
+      {
+        "ac_id": "AC-004-3",
+        "required_scenarios": 1,
+        "actual_scenarios": 2,
+        "covered": true,
+        "scenario_ids": [
+          "TS-004-06",
+          "TS-004-07"
+        ]
+      }
+    ],
+    "required_matches": [
+      {
+        "golden_id": "golden-004-01",
+        "generated_id": "TS-004-01",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'donation type toggle visible' matches pattern 'toggle|one-time|monthly'"
+      },
+      {
+        "golden_id": "golden-004-02",
+        "generated_id": "TS-004-03",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'preset amounts visible' matches pattern 'preset|amount|\\$25|\\$50|\\$100'"
+      },
+      {
+        "golden_id": "golden-004-03",
+        "generated_id": "TS-004-03",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'preset amounts visible' matches pattern 'custom|input|amount'"
+      }
+    ],
+    "expected_matches": [
+      {
+        "golden_id": "golden-004-04",
+        "generated_id": "TS-004-04",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'select preset amount' matches pattern 'select.*amount|click.*amount'"
+      },
+      {
+        "golden_id": "golden-004-05",
+        "generated_id": "TS-004-05",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'change amount selection' matches pattern 'change.*selection|different.*amount'"
+      },
+      {
+        "golden_id": "golden-004-06",
+        "generated_id": "TS-004-10",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'coming soon message displayed' matches pattern 'coming.*soon|launch'"
+      }
+    ],
+    "optional_matches": [
+      {
+        "golden_id": "golden-004-07",
+        "generated_id": "TS-004-08",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'custom amount zero' matches pattern 'zero|large|maximum'"
+      }
+    ],
+    "total_generated": 10,
+    "required_found": 3,
+    "required_total": 3,
+    "expected_found": 3,
+    "expected_total": 3,
+    "optional_found": 1,
+    "optional_total": 1,
+    "missing_coverage": [],
+    "recommendations": []
+  },
+  "US-005": {
+    "story_id": "US-005",
+    "timestamp": "2026-12-08T12:28:11.061536",
+    "coverage_score": 100.0,
+    "completeness_score": 100.0,
+    "bonus_score": 20.0,
+    "total_score": 92.0,
+    "passing_threshold": 70,
+    "passed": true,
+    "grade": "good",
+    "coverage_results": [
+      {
+        "ac_id": "AC-005-1",
+        "required_scenarios": 1,
+        "actual_scenarios": 1,
+        "covered": true,
+        "scenario_ids": [
+          "TS-005-01"
+        ]
+      },
+      {
+        "ac_id": "AC-005-2",
+        "required_scenarios": 1,
+        "actual_scenarios": 1,
+        "covered": true,
+        "scenario_ids": [
+          "TS-005-02"
+        ]
+      },
+      {
+        "ac_id": "AC-005-3",
+        "required_scenarios": 1,
+        "actual_scenarios": 2,
+        "covered": true,
+        "scenario_ids": [
+          "TS-005-06",
+          "TS-005-07"
+        ]
+      },
+      {
+        "ac_id": "AC-005-4",
+        "required_scenarios": 1,
+        "actual_scenarios": 1,
+        "covered": true,
+        "scenario_ids": [
+          "TS-005-05"
+        ]
+      },
+      {
+        "ac_id": "AC-005-5",
+        "required_scenarios": 1,
+        "actual_scenarios": 2,
+        "covered": true,
+        "scenario_ids": [
+          "TS-005-03",
+          "TS-005-04"
+        ]
+      }
+    ],
+    "required_matches": [
+      {
+        "golden_id": "golden-005-01",
+        "generated_id": "TS-005-01",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'newsletter form visible in footer' matches pattern 'visible|footer|newsletter.*form'"
+      },
+      {
+        "golden_id": "golden-005-02",
+        "generated_id": "TS-005-02",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'enter valid email address' matches pattern 'valid.*email|enter.*email'"
+      },
+      {
+        "golden_id": "golden-005-03",
+        "generated_id": "TS-005-06",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'invalid email validation' matches pattern 'invalid.*email|format'"
+      },
+      {
+        "golden_id": "golden-005-04",
+        "generated_id": "TS-005-05",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'empty email validation' matches pattern 'empty|required'"
+      },
+      {
+        "golden_id": "golden-005-05",
+        "generated_id": "TS-005-03",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'newsletter on about page' matches pattern 'multiple.*page|about.*page|contact.*page'"
+      }
+    ],
+    "expected_matches": [
+      {
+        "golden_id": "golden-005-06",
+        "generated_id": "TS-005-07",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'email without domain rejected' matches pattern 'without.*domain|no.*domain'"
+      }
+    ],
+    "optional_matches": [
+      {
+        "golden_id": "golden-005-07",
+        "generated_id": "TS-005-08",
+        "matched": true,
+        "match_type": "name",
+        "confidence": 0.9,
+        "notes": "Name 'email with plus sign accepted' matches pattern 'plus.*sign|\\+'"
+      }
+    ],
+    "total_generated": 8,
+    "required_found": 5,
+    "required_total": 5,
+    "expected_found": 1,
+    "expected_total": 1,
+    "optional_found": 1,
+    "optional_total": 1,
+    "missing_coverage": [],
+    "recommendations": []
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "story_id": "US-005",
+  "story_title": "Newsletter Subscription",
+  "version": "1.0",
+  "verified_by": "Human QA Engineer",
+  "verified_date": "2026-12-08",
+  
+  "required_scenarios": [
+    {
+      "id": "golden-005-01",
+      "type": "positive",
+      "name_pattern": "visible|footer|newsletter.*form",
+      "must_cover": ["AC-005-1"],
+      "required_steps": ["scroll to footer"],
+      "required_assertions": ["form visible"]
+    },
+    {
+      "id": "golden-005-02",
+      "type": "positive",
+      "name_pattern": "valid.*email|enter.*email",
+      "must_cover": ["AC-005-2"],
+      "required_steps": ["enter email"],
+      "required_assertions": ["email accepted"]
+    },
+    {
+      "id": "golden-005-03",
+      "type": "negative",
+      "name_pattern": "invalid.*email|format",
+      "must_cover": ["AC-005-3"],
+      "required_steps": ["enter invalid email"],
+      "required_assertions": ["validation error"]
+    },
+    {
+      "id": "golden-005-04",
+      "type": "negative",
+      "name_pattern": "empty|required",
+      "must_cover": ["AC-005-4"],
+      "required_steps": ["submit empty"],
+      "required_assertions": ["validation error"]
+    },
+    {
+      "id": "golden-005-05",
+      "type": "positive",
+      "name_pattern": "multiple.*page|about.*page|contact.*page",
+      "must_cover": ["AC-005-5"],
+      "required_steps": ["check other pages"],
+      "required_assertions": ["form present on multiple pages"]
+    }
+  ],
+  
+  "expected_scenarios": [
+    {
+      "id": "golden-005-06",
+      "type": "negative",
+      "name_pattern": "without.*domain|no.*domain",
+      "rationale": "Edge case for email validation"
+    }
+  ],
+  
+  "optional_scenarios": [
+    {
+      "id": "golden-005-07",
+      "type": "edge",
+      "name_pattern": "plus.*sign|\\+"
+    }
+  ],
+  
+  "coverage_requirements": {
+    "AC-005-1": {"min_scenarios": 1, "types": ["positive"]},
+    "AC-005-2": {"min_scenarios": 1, "types": ["positive"]},
+    "AC-005-3": {"min_scenarios": 1, "types": ["negative"]},
+    "AC-005-4": {"min_scenarios": 1, "types": ["negative"]},
+    "AC-005-5": {"min_scenarios": 1, "types": ["positive"]}
+  },
+  
+  "scoring": {
+    "coverage_weight": 0.5,
+    "completeness_weight": 0.4,
+    "bonus_weight": 0.1,
+    "passing_threshold": 70,
+    "good_threshold": 85,
+    "excellent_threshold": 95
+  }
+}

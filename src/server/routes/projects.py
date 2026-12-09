@@ -201,7 +201,8 @@ async def activate_project(slug: str):
 
 @router.post("/migrate-legacy")
 async def migrate_legacy_data(
-    slug: str = Query("norcilia-foundation", description="Slug for the new project")
+    slug: str = Query("norcilia-foundation", description="Slug for the new project"),
+    use_git_mv: bool = Query(True, description="Use git mv to preserve history")
 ):
     """
     Migrate existing legacy data to a new project structure.
@@ -213,7 +214,7 @@ async def migrate_legacy_data(
     
     Use this once to convert from single-project to multi-project structure.
     """
-    result = project_service.migrate_legacy_to_project(slug)
+    result = project_service.migrate_legacy_to_project(slug, use_git_mv=use_git_mv)
     
     if "error" in result:
         raise HTTPException(status_code=400, detail=result["error"])

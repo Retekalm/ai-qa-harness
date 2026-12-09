@@ -1,0 +1,16 @@
+{
+  "name": "Norcilia Foundation",
+  "slug": "norcilia-foundation",
+  "target_url": "https://foundationnorciliafanfan.org",
+  "target_type": "web",
+  "description": "Charity foundation website - migrated from legacy structure",
+  "created_at": "2026-12-09T16:17:34.120054",
+  "environments": {},
+  "auth_method": "none",
+  "default_timeout": 30000,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "is_active": true
+}

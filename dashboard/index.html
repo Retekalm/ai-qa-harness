@@ -576,7 +576,16 @@
         }
         document.querySelectorAll('.nav-item').forEach(item => item.addEventListener('click', () => showSection(item.dataset.section)));
         
-        async function fetchJson(url) { try { const r = await fetch(API_BASE + url); return r.ok ? await r.json() : null; } catch(e) { return null; } }
+        async function fetchJson(url) { 
+            try { 
+                const projectId = document.getElementById('project-selector')?.value;
+                const headers = projectId ? { 'X-Project-ID': projectId } : {};
+                const r = await fetch(API_BASE + url, { headers }); 
+                return r.ok ? await r.json() : null; 
+            } catch(e) { 
+                return null; 
+            } 
+        }
         
         async function loadDashboard() {
             const [storiesData, scenariosData, coverageData, insightsData, historyData, weeklyData] = await Promise.all([
